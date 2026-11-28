@@ -1,8 +1,11 @@
 # Sightline — handoff notes
 
-**Status:** Working prototype. Self-contained static site — no build step, no dependencies, no backend.
+**Status:** Approved working brand "Sightline". Live prototype published at
+`https://xoomfarr1.github.io/sightline/` via GitHub Pages. Product-name approval
+is Zach's decision; **no trademark/domain clearance was performed**. Sensor-style
+readouts are SIMULATED. Nothing here is factory-verified or rack-certified.
 **Built:** 2026-11-27 by Aria, for Zach/Vesper review.
-**Nothing deployed.** Files are local under `/root/sightline/` only.
+**Deployment:** published at `https://xoomfarr1.github.io/sightline/` (GitHub Pages, public repo `xoomfarr1/sightline`). Zach's own Caddy host was not reachable from this sandbox at go-live time.
 
 ## What this is
 
@@ -12,22 +15,32 @@ A phone wheel-alignment adapter concept (telescoping arms, fits 13"–24" wheels
 
 | File | Purpose |
 |---|---|
-| `RESEARCH.md` | Market research, customer wants, name rationale, design tokens, honesty guardrails |
-| `index.html` | Full single page: hero, how-it-works, wizard, session history, footer |
-| `assets/styles.css` | Openbearing design language applied (acid / cyan / magenta / ink tokens) |
-| `assets/app.js` | Wizard state machine — all six steps functional |
+| `index.html` | Hero, how-it-works, **six-task workspace**, session history, footer |
+| `assets/styles.css` | Sightline design language (acid / cyan / magenta / ink tokens — unchanged) |
+| `assets/app.js` | One state object, one `render()`; six gated wizards with settle/lock/retake/history |
 | `assets/sightline-mark.svg` | Logo: segmented wheel + sight-line + telescoping ticks |
+| `assets/{wheel-camber,steer-sweep-caster,toe-plates,thrust-line}.svg` | Diagram graphics |
+| `assets/logo-candidates/` | Name-approved mark + favicon candidates (clearance still not run) |
+| `docs/RESEARCH.md` | Market research, customer voice, name rationale, honesty guardrails |
+| `docs/FEATURES.md` | Evidence table + NOW/NEXT/LATER feature backlog |
+| `docs/NAMING.md` | Name shortlist, collision scan (PRELIMINARY), identity rules |
+| `docs/modes.md` | Active single-phone mode + dormant two-phone framework |
+| `ios/` | Native iOS App Store scaffold (see `ios/README.md`) |
 
-## The wizard (all steps work)
+## The workspace (six gated wizards)
 
-1. **Vehicle** — name, year, model, VIN; pick measurement modes (camber / toe / caster / thrust)
-2. **Fit the arm** — choose wheel diameter (13"–24"); arm-extension readout and tick guide update live
-3. **Setup check** — level surface, phone seated, wheel free; Continue stays locked until all three are ticked
-4. **Calibrate** — simulated 2.4s sensor zero with live jitter, then settles to 0.00°
-5. **Measure** — four corners (FL → FR → RL → RR); live needle + settling readout; **Lock** unlocks only when settled; **Retake** resets a corner
-6. **Results** — four rows judged in/out of spec; session appended to history table
+1. **Calibrate phone** — surface, phone seating, zero/sync, 30 s drift, go/no-go, results. Dedicated header/hero/task-hub entry.
+2. **Measure** — vehicle, fit arm, setup check, calibrate, four corners (FL/FR/RL/RR), results.
+3. **Toe plates** — tire data (ASSUMED factory size, overridable), front tapes, rear tapes, results. Toe from tape geometry, **never** from sequential yaw.
+4. **Mount fit + bench** — five refits, flip, flex, prototype verdict.
+5. **Yaw decision** — 30 s drift + cross-corner re-mount + explicit go/no-go.
+6. **Vehicle / spec** — provisional targets, ASSUMED tire size, axle layout, results.
 
-Back/forward navigation, step rail highlighting, progress bar, and hints all work.
+Every step gates Continue on its prerequisite, supports back/forward, settle-then-lock and retake where relevant, and appends a session to the device-only history ledger.
+
+## Tire-size assumption (Zach-directed)
+
+Every vehicle is assumed to have a factory tire size. It is prefilled from a labelled preset (Silverado 2500HD · ASSUMED 33.0 in, C300 · ASSUMED 26.0 in, Miata · ASSUMED 25.0 in), is user-overridable, and is always labelled **ASSUMED · NOT FACTORY-VERIFIED · NOT RACKED**.
 
 ## Design language (inherited from Openbearing, not invented)
 

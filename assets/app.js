@@ -1,4 +1,4 @@
-/* Sightline — five gated task wizards. One state object, one render() entry point. */
+/* Sightline — six gated task wizards. One state object, one render() entry point. */
 (function () {
   "use strict";
 
@@ -13,15 +13,22 @@
       notice: "",
       sessionCounter: 0,
       yawRunning: false,
+      calibrateDriftRunning: false,
       mountTrialKind: null
     },
     vehicle: {
       name: "", year: "", model: "", vin: "", preset: "custom",
+      assumedPreset: "custom", assumedTireSize: "",
       tireDiameter: "", frontCamber: "", rearCamber: "", frontToe: "", rearToe: "",
       caster: "", axle: "independent", trackFront: "", trackRear: "",
       specAck: false, geometryAck: false
     },
     tasks: {
+      calibrate: {
+        name: "Calibrate", badge: "TASK 00 · CALIBRATE",
+        sub: "Dedicated single-phone zero, settle, and 30 s drift decision.",
+        steps: ["Surface", "Phone seating", "Zero / sync", "30 s drift", "Go / no-go", "Results"]
+      },
       measure: {
         name: "Measure", badge: "TASK 01 · MEASURE",
         sub: "Four camber corners. Settle, lock, retake, review.",
@@ -29,7 +36,7 @@
       },
       toe: {
         name: "Toe plates", badge: "TASK 02 · TOE PLATES",
-        sub: "Front/rear tape distances and a user tire diameter make a geometry estimate.",
+        sub: "Front/rear tape distances and an ASSUMED factory tire diameter make a geometry estimate.",
         steps: ["Tire data", "Front tapes", "Rear tapes", "Results"]
       },
       mount: {
@@ -49,6 +56,14 @@
       }
     },
     wizards: {
+      calibrate: {
+        step: 0,
+        surface: { flat: false, level: false, nonmetal: false },
+        seating: { flatBack: false, bumpSeated: false, noMagnets: false },
+        zero: freshTrial(),
+        elapsed: 0, drift: [], driftDone: false,
+        decisionAccepted: false, saved: false
+      },
       measure: {
         step: 0, wheel: "16", modes: { camber: true, toe: false, caster: false, thrust: false },
         checks: [false, false, false], calibrated: false,
@@ -56,7 +71,7 @@
         settled: false, live: null, saved: false
       },
       toe: {
-        step: 0, unit: "in", diameter: { front: "", rear: "" },
+        step: 0, unit: "in", useAssumed: true, diameter: { front: "", rear: "" },
         axle: {
           front: { f: "", r: "", locked: false, settled: false, status: "" },
           rear: { f: "", r: "", locked: false, settled: false, status: "" }
@@ -139,9 +154,12 @@
   function clearAllTimers() {
     Object.keys(state.view.timers).forEach(clearTimer);
     state.view.yawRunning = false;
+    state.view.calibrateDriftRunning = false;
     state.view.mountTrialKind = null;
     var m = state.wizards.measure;
     if (!m.settled && m.live !== null && m.cornerIndex < CORNERS.length) m.live = null;
+    var c = state.wizards.calibrate;
+    if (!c.zero.locked && c.zero.settled) { c.zero.settled = false; c.zero.status = ""; }
     var toe = state.wizards.toe;
     ["front", "rear"].forEach(function (axle) {
       if (!toe.axle[axle].locked && toe.axle[axle].settled) {
@@ -174,22 +192,51 @@
     });
   }
 
+  function syncAssumedToToe() {
+    var assumed = Number(state.vehicle.assumedTireSize);
+    if (!(assumed > 0)) return;
+    state.vehicle.tireDiameter = String(assumed);
+    if (state.wizards.toe.useAssumed) {
+      state.wizards.toe.diameter.front = String(assumed);
+      state.wizards.toe.diameter.rear = String(assumed);
+    }
+  }
+
+  function applyAssumedPreset(name) {
+    var values = { miata: "25.0", silverado: "33.0", c300: "26.0" };
+    if (!values[name]) return;
+    state.vehicle.assumedTireSize = values[name];
+    state.wizards.toe.useAssumed = true;
+    syncAssumedToToe();
+    state.view.notice = "ASSUMED TIRE SIZE APPLIED · NOT FACTORY-VERIFIED";
+  }
+
   /* ---------- geometry + verdicts ---------- */
+
+  function effectiveDiameter(axle) {
+    var assumed = Number(state.vehicle.assumedTireSize);
+    if (state.wizards.toe.useAssumed && assumed > 0) return { value: assumed, assumed: true };
+    var own = Number(state.wizards.toe.diameter[axle]);
+    if (own > 0) return { value: own, assumed: false };
+    if (assumed > 0) return { value: assumed, assumed: true };
+    return { value: 0, assumed: false };
+  }
 
   function tapeCalc(axle) {
     var w = state.wizards.toe;
-    var d = Number(w.diameter[axle]);
+    var dInfo = effectiveDiameter(axle);
+    var d = dInfo.value;
     var a = w.axle[axle];
     if (!(d > 0) || !isNum(a.f) || !isNum(a.r) || !(Number(a.f) > 0) || !(Number(a.r) > 0)) return null;
     var delta = round1(Number(a.r) - Number(a.f));
     var per = Math.atan(delta / (2 * d)) * 180 / Math.PI;
-    return { delta: delta, per: round1(per), total: round1(per * 2), diameter: d };
+    return { delta: delta, per: round1(per), total: round1(per * 2), diameter: d, assumed: dInfo.assumed };
   }
 
   function tapeValid(axle) {
     var w = state.wizards.toe;
     var a = w.axle[axle];
-    var d = Number(w.diameter[axle]);
+    var d = effectiveDiameter(axle).value;
     if (!(d > 0) || !isNum(a.f) || !isNum(a.r) || !(Number(a.f) > 0) || !(Number(a.r) > 0)) return false;
     return Math.abs(Number(a.r) - Number(a.f)) <= d * 0.5;
   }
@@ -221,11 +268,30 @@
     };
   }
 
+  function calibrationDecision() {
+    var w = state.wizards.calibrate;
+    if (!w.driftDone || w.drift.length < 30 || !w.zero.locked) return null;
+    var max = 0, sum = 0;
+    w.drift.forEach(function (v) { var a = Math.abs(v); sum += a; if (a > max) max = a; });
+    var maxRounded = round1(max);
+    return {
+      max: maxRounded, mean: round1(sum / w.drift.length),
+      zero: w.zero.live, go: maxRounded <= 0.25
+    };
+  }
+
   /* ---------- gating ---------- */
 
   function panelReady(task, step) {
     var w = state.wizards[task];
     switch (task) {
+      case "calibrate":
+        if (step === 0) return w.surface.flat && w.surface.level && w.surface.nonmetal;
+        if (step === 1) return w.seating.flatBack && w.seating.bumpSeated && w.seating.noMagnets;
+        if (step === 2) return w.zero.locked;
+        if (step === 3) return w.driftDone && w.drift.length >= 30;
+        if (step === 4) return !!calibrationDecision() && w.decisionAccepted;
+        return !!calibrationDecision() && !w.saved;
       case "measure":
         if (step === 0) {
           var anyMode = Object.keys(w.modes).some(function (k) { return w.modes[k]; });
@@ -237,7 +303,7 @@
         if (step === 4) return CORNERS.every(function (k) { return w.corners[k] !== null; });
         return CORNERS.every(function (k) { return w.corners[k] !== null; }) && !w.saved;
       case "toe":
-        if (step === 0) return Number(w.diameter.front) > 0 && Number(w.diameter.rear) > 0 && (w.unit === "in" || w.unit === "mm");
+        if (step === 0) return effectiveDiameter("front").value > 0 && effectiveDiameter("rear").value > 0 && (w.unit === "in" || w.unit === "mm");
         if (step === 1) return w.axle.front.locked && !!tapeCalc("front");
         if (step === 2) return w.axle.rear.locked && !!tapeCalc("rear");
         return !!tapeCalc("front") && !!tapeCalc("rear") && !w.saved;
@@ -258,9 +324,9 @@
       case "spec":
         if (step === 0) return (state.vehicle.name || "").trim().length > 0 && (state.vehicle.model || "").trim().length > 0;
         if (step === 1) {
-          var fields = ["frontCamber", "rearCamber", "frontToe", "rearToe", "caster", "tireDiameter"];
+          var fields = ["frontCamber", "rearCamber", "frontToe", "rearToe", "caster", "assumedTireSize"];
           var numeric = fields.every(function (k) { return isNum(state.vehicle[k]); });
-          return numeric && Number(state.vehicle.tireDiameter) > 0 && state.vehicle.specAck;
+          return numeric && Number(state.vehicle.assumedTireSize) > 0 && state.vehicle.specAck;
         }
         if (step === 2) {
           return (state.vehicle.axle === "solid" || state.vehicle.axle === "independent") &&
@@ -274,11 +340,20 @@
   function gateHint(task, step, saved) {
     var w = state.wizards[task];
     var tw = state.wizards.toe;
+    var calW = state.wizards.calibrate;
     var measureW = state.wizards.measure;
     var mountW = state.wizards.mount;
     var yw = state.wizards.yaw;
     if (saved) return "Session already appended — edit a step to save another";
     var hints = {
+      calibrate: [
+        calW.surface.flat && calW.surface.level && calW.surface.nonmetal ? "Surface confirmed" : "Confirm flat, level, non-metallic surface",
+        calW.seating.flatBack && calW.seating.bumpSeated && calW.seating.noMagnets ? "Phone seating confirmed" : "Confirm phone back, camera bump, and no magnets",
+        calW.zero.locked ? "Zero/sync locked" : "Settle and lock the zeroed yaw reading",
+        calW.driftDone ? "30 simulated seconds captured" : "Run the 30 s drift sample",
+        calW.decisionAccepted ? "Decision acknowledged" : "Acknowledge the go/no-go call",
+        "Review the calibration data sheet, then save"
+      ],
       measure: [
         !(state.vehicle.name || "").trim() ? "Add a vehicle name to continue" :
           !Object.keys(measureW.modes).some(function (k) { return measureW.modes[k]; }) ? "Select at least one reading" : "Vehicle saved locally",
@@ -289,7 +364,7 @@
         "Review the simulated camber results, then save"
       ],
       toe: [
-        Number(tw.diameter.front) > 0 && Number(tw.diameter.rear) > 0 ? "Tire diameters supplied by you" : "Enter front and rear tire diameters",
+        effectiveDiameter("front").value > 0 && effectiveDiameter("rear").value > 0 ? "Tire size assumed from profile — override if known" : "Enter an assumed tire size or override both diameters",
         tw.axle.front.locked ? "Front tapes locked" : "Enter front/rear tape distances, then settle and lock",
         tw.axle.rear.locked ? "Rear tapes locked" : "Enter rear axle tapes, then settle and lock",
         "Review the estimates and formula limits, then save"
@@ -310,7 +385,7 @@
       ],
       spec: [
         (state.vehicle.name || "").trim() && (state.vehicle.model || "").trim() ? "Vehicle identity saved provisionally" : "Add a name and model",
-        state.vehicle.specAck ? "Provisional targets acknowledged" : "Enter targets and accept provisional status",
+        state.vehicle.specAck ? "Provisional targets + assumed tire size acknowledged" : "Enter provisional targets and accept assumed-size status",
         state.vehicle.geometryAck ? "Axle layout saved provisionally" : "Add track widths and accept provisional layout",
         "Review the provisional profile, then save"
       ]
@@ -364,6 +439,59 @@
   }
 
   /* ---------- wizard composition ---------- */
+
+  function composeCalibrate() {
+    return [
+      panel(0,
+        head(0, "calibrate", "Set the reference surface.", "Single-phone mode only. Put the phone and rigid mount on a flat, level, non-metallic surface before you zero anything.", [{ cls: "sim", text: "SINGLE PHONE" }, { cls: "estimate", text: "ONE COLOR · SIMPLE" }]) +
+        graphic("sightline-mark.svg", "Sightline calibration reference") +
+        '<div class="checklist">' +
+        checkRow("cal-surface-flat", "Surface is flat", "No crown, cracks, or soft rubber mat.") +
+        checkRow("cal-surface-level", "Surface is level", "Use a bubble level or the phone level tool.") +
+        checkRow("cal-surface-nonmetal", "Surface is non-metallic", "Keep magnets, steel plates, and toolboxes away.") +
+        '</div>' +
+        '<div class="note"><b>Two-device together-calibration is dormant framework only.</b> This wizard does not enable it. One phone, one mount, one reference surface.</div>'
+      ),
+      panel(1,
+        head(1, "calibrate", "Seat the phone back.", "Phone back flat to the reference surface, camera bump fully seated, no magnets touching the phone or mount.", [{ cls: "estimate", text: "ONE COLOR · SIMPLE" }]) +
+        '<div class="split-layout">' + graphic("wheel-camber.svg", "Flat phone reference diagram") +
+        '<div class="stack"><div class="checklist">' +
+        checkRow("cal-seat-flatBack", "Phone back is flat", "Glass back against the reference face — no Case lift.") +
+        checkRow("cal-seat-bumpSeated", "Camera bump is seated", "The bump sits in its relief, not rocking the phone.") +
+        checkRow("cal-seat-nomagnets", "No magnets present", "Magnets distort the compass and yaw reference.") +
+        '</div><div class="note"><b>Use one color.</b> Mark only the reference edge in acid green; ignore extra scales or markings.</div></div></div>'
+      ),
+      panel(2,
+        head(2, "calibrate", "Zero / sync yaw, then settle.", "Start the simulated zero, wait for the reading to settle, then lock it. Retake if the phone moves.", [{ cls: "sim", text: "SIMULATED READING" }]) +
+        '<div class="trial-card"><div class="status-line sim" id="cal-zero-status">Start the simulated zero / sync</div>' +
+        '<div class="trial-value" id="cal-zero-value">—</div>' +
+        '<div class="inline-actions"><button class="btn primary" type="button" data-action="cal-zero">Start settle</button>' +
+        '<button class="btn ghost" type="button" data-action="cal-zero-retake">Retake zero</button></div></div>' +
+        '<div class="note"><b>Settle then lock.</b> A single-phone zero is only a workflow rehearsal in this static prototype.</div>'
+      ),
+      panel(3,
+        head(3, "calibrate", "30-second drift check.", "Hold the phone still while the simulated clock advances 30 seconds in about 3 seconds. Every value below is SIMULATED.", [{ cls: "sim", text: "SIMULATED ×10 CLOCK" }]) +
+        '<div class="trial-card"><div class="yaw-clock" id="cal-clock">00 / 30 s</div>' +
+        '<div class="yaw-bar"><i id="cal-bar-fill"></i></div>' +
+        '<div class="trial-value" id="cal-live">+0.0° SIM</div>' +
+        '<div class="status-line sim" id="cal-drift-status">Not started · simulated clock ×10</div>' +
+        '<div class="inline-actions"><button class="btn primary" type="button" data-action="cal-drift-start">Start 30 s drift</button>' +
+        '<button class="btn ghost" type="button" data-action="cal-drift-retake">Retake drift</button></div></div>'
+      ),
+      panel(4,
+        head(4, "calibrate", "Go / no-go decision.", "Prototype limit: max |drift| ≤ 0.25° after a locked zero. This is a heuristic, not a validated calibration tolerance.", [{ cls: "provisional", text: "HEURISTIC LIMIT" }]) +
+        '<div class="metric-grid" id="cal-metrics"></div>' +
+        '<div class="decision-card" id="cal-decision"></div>' +
+        '<div class="checklist">' + checkRow("cal-decision-ack", "Acknowledge this decision", "Record it in the calibration data sheet and session history.") + '</div>' +
+        '<div id="cal-sheet-brief"></div>'
+      ),
+      panel(5,
+        head(5, "calibrate", "Calibration result.", "Single-phone calibration rehearsal complete. Two-device together-calibration remains dormant framework only.", [{ cls: "sim", text: "SIMULATED DATA" }, { cls: "provisional", text: "NO RACK CLAIM" }]) +
+        '<div id="cal-results" class="results"></div>' +
+        '<div class="disclaimer">All drift values are SIMULATED. This prototype is not a factory calibration, not rack-verified, and not a substitute for a professional alignment.</div>'
+      )
+    ].join("");
+  }
 
   function composeMeasure() {
     var w = state.wizards.measure;
@@ -465,28 +593,32 @@
         '<div class="inline-actions"><button class="btn primary" type="button" data-action="lock-tape" data-axle="' + axle + '">Settle &amp; lock tapes</button>' +
         '<button class="btn ghost" type="button" data-action="retake-tape" data-axle="' + axle + '">Retake tapes</button></div>' +
         '</div><div class="stack"><div class="delta-card"><span class="mono-label">Δ = R − F</span><strong id="' + axle + '-delta">—</strong></div>' +
-        '<div class="formula"><b>Per wheel ≈ atan(Δ / 2D)</b><br>Total ≈ 2 × per wheel.<br>D is the same user-supplied tire diameter for this axle.<br>Positive Δ means toe-in under this convention.</div></div></div>'
+        '<div class="formula"><b>Per wheel ≈ atan(Δ / 2D)</b><br>Total ≈ 2 × per wheel.<br>D uses the ASSUMED size unless you override it.<br>Positive Δ means toe-in under this convention.</div></div></div>'
       );
     };
 
     return [
       panel(0,
-        head(0, "toe", "Start with the tire.", "Tire diameter is unknown to the app. You supply it; the calculator never claims a factory value.", [{ cls: "provisional", text: "USER-SUPPLIED D" }]) +
+        head(0, "toe", "Start with the tire.", "Wild assumption authorized: every vehicle has a factory tire size. We prefill an ASSUMED size from the vehicle profile — override it whenever you know better.", [{ cls: "provisional", text: "ASSUMED · NOT VERIFIED" }]) +
         graphic("toe-plates.svg", "Toe plate tape geometry") +
         '<div class="field-grid three">' +
         selectField("wizards.toe.unit", "Tape units", [["in", "inches"], ["mm", "millimetres"]]) +
-        inputField("wizards.toe.diameter.front", "Front tire diameter D", { type: "number", attrs: 'min="1" step="0.1"' }) +
-        inputField("wizards.toe.diameter.rear", "Rear tire diameter D", { type: "number", attrs: 'min="1" step="0.1"' }) +
+        selectField("vehicle.assumedPreset", "Assumed-size preset", [["custom", "Custom / override"], ["miata", "Weekend Miata · ASSUMED 25.0 in"], ["silverado", "Silverado 2500HD · ASSUMED 33.0 in"], ["c300", "C300 · ASSUMED 26.0 in"]]) +
+        inputField("vehicle.assumedTireSize", "Assumed factory tire size — override if known", { type: "number", attrs: 'min="1" step="0.1"' }) +
+        inputField("wizards.toe.diameter.front", "Front D override (blank = assumed)", { type: "number", attrs: 'min="1" step="0.1"' }) +
+        inputField("wizards.toe.diameter.rear", "Rear D override (blank = assumed)", { type: "number", attrs: 'min="1" step="0.1"' }) +
         '</div>' +
+        '<div class="inline-actions"><button class="btn small ghost" type="button" data-action="toe-use-assumed">Use assumed size for both axles</button></div>' +
+        '<div class="note warn"><b>NOT FACTORY-VERIFIED · NOT RACKED.</b> The ASSUMED factory tire size is a placeholder, not a manufacturer spec. Override with the actual sidewall diameter when known.</div>' +
         '<div class="note estimate"><b>Honest formula note.</b> We assume a taut tape across like-side sidewalls at separation D and symmetric left/right toe. Sidewall bulge, tape sag, camber, and asymmetry are not modelled. Treat the result as an estimate in 0.1° steps, not a rack-certified alignment.</div>'
       ),
       axleStep("front", 1, "Front"),
       axleStep("rear", 2, "Rear"),
       panel(3,
-        head(3, "toe", "Toe estimate, per wheel and total.", "Both axles use the same simplified geometry. No yaw data was used to derive these numbers.", [{ cls: "estimate", text: "ESTIMATE" }, { cls: "provisional", text: "NO FACTORY CLAIM" }]) +
+        head(3, "toe", "Toe estimate, per wheel and total.", "Both axles use the same simplified geometry. No yaw data was used to derive these numbers.", [{ cls: "estimate", text: "ESTIMATE" }, { cls: "provisional", text: "ASSUMED · NOT RACKED" }]) +
         '<div id="toe-results" class="results"></div>' +
         '<div class="formula">per-wheel ≈ atan((R − F) / (2 × D)); total ≈ 2 × per-wheel. Rounded to 0.1°. ' +
-        'This is a product-concept prototype, not a measurement instrument.</div>'
+        'D is ASSUMED unless overridden. Not factory-verified and not a rack-certified alignment.</div>'
       )
     ].join("");
   }
@@ -595,16 +727,18 @@
       panel(1,
         head(1, "spec", "Provisional target set.", "Every number below is a user target. Presets are provisional aftermarket-style examples, never factory-verified specs.", [{ cls: "provisional", text: "PROVISIONAL TARGETS" }]) +
         selectField("vehicle.preset", "Example preset", [["custom", "Custom / as entered"], ["miata", "Weekend Miata (PROVISIONAL)"], ["silverado", "Silverado 2500HD (PROVISIONAL · aftermarket target)"], ["c300", "C300 (PROVISIONAL)"]]) +
+        selectField("vehicle.assumedPreset", "Assumed tire-size preset", [["custom", "Custom / override"], ["miata", "Weekend Miata · ASSUMED 25.0 in"], ["silverado", "Silverado 2500HD · ASSUMED 33.0 in"], ["c300", "C300 · ASSUMED 26.0 in"]]) +
         '<div class="field-grid three">' +
         inputField("vehicle.frontCamber", "Front camber target °", { type: "number", attrs: 'step="0.1"' }) +
         inputField("vehicle.rearCamber", "Rear camber target °", { type: "number", attrs: 'step="0.1"' }) +
         inputField("vehicle.caster", "Caster target ° (approx)", { type: "number", attrs: 'step="0.1"' }) +
         inputField("vehicle.frontToe", "Front toe target °", { type: "number", attrs: 'step="0.1"' }) +
         inputField("vehicle.rearToe", "Rear toe target °", { type: "number", attrs: 'step="0.1"' }) +
-        inputField("vehicle.tireDiameter", "Tire diameter (user units)", { type: "number", attrs: 'min="1" step="0.1"' }) +
+        inputField("vehicle.assumedTireSize", "Assumed factory tire size — override if known", { type: "number", attrs: 'min="1" step="0.1"' }) +
+        inputField("vehicle.tireDiameter", "Tire diameter mirror (linked)", { type: "number", attrs: 'min="1" step="0.1"' }) +
         '</div>' +
-        '<div class="checklist">' + checkRow("spec-ack", "These are provisional user targets", "I am not claiming they are factory-verified alignment specs.") + '</div>' +
-        '<div class="note warn"><b>Caster caveat.</b> A ±20° steer camber-change estimate is approximate and unvalidated. Tire diameter is always supplied by the user.</div>'
+        '<div class="checklist">' + checkRow("spec-ack", "These are provisional user targets", "I am not claiming they are factory-verified alignment specs or a verified tire size.") + '</div>' +
+        '<div class="note warn"><b>Assumption, not a fact.</b> Zach authorized a wild assumption that every vehicle has a factory tire size. The prefill above is <b>ASSUMED · NOT FACTORY-VERIFIED</b> and is shared with the toe calculator; override it whenever the real sidewall size is known. Caster from a ±20° steer sweep remains approximate and unvalidated.</div>'
       ),
       panel(2,
         head(2, "spec", "Axle layout.", "Thrust reference depends on axle architecture. Record the layout as a provisional assumption.", [{ cls: "provisional", text: "ASSUMPTION" }]) +
@@ -626,6 +760,7 @@
 
   function composeWizard(task) {
     switch (task) {
+      case "calibrate": return composeCalibrate();
       case "measure": return composeMeasure();
       case "toe": return composeToe();
       case "mount": return composeMount();
@@ -727,6 +862,15 @@
     $$('input[data-action="yaw-accept"]').forEach(function (el) { if (el.checked !== state.wizards.yaw.decisionAccepted) el.checked = state.wizards.yaw.decisionAccepted; });
     $$('input[data-action="spec-ack"]').forEach(function (el) { if (el.checked !== state.vehicle.specAck) el.checked = state.vehicle.specAck; });
     $$('input[data-action="spec-geometry-ack"]').forEach(function (el) { if (el.checked !== state.vehicle.geometryAck) el.checked = state.vehicle.geometryAck; });
+    var cw = state.wizards.calibrate;
+    var calChecks = {
+      "cal-surface-flat": cw.surface.flat, "cal-surface-level": cw.surface.level, "cal-surface-nonmetal": cw.surface.nonmetal,
+      "cal-seat-flatBack": cw.seating.flatBack, "cal-seat-bumpSeated": cw.seating.bumpSeated, "cal-seat-nomagnets": cw.seating.noMagnets,
+      "cal-decision-ack": cw.decisionAccepted
+    };
+    Object.keys(calChecks).forEach(function (action) {
+      $$('input[data-action="' + action + '"]').forEach(function (el) { if (el.checked !== calChecks[action]) el.checked = calChecks[action]; });
+    });
   }
 
   function setStatus(id, text, cls) {
@@ -823,10 +967,12 @@
       var rows = ["front", "rear"].map(function (axle) {
         var c = tapeCalc(axle);
         var label = axle === "front" ? "FRONT AXLE" : "REAR AXLE";
+        var dInfo = effectiveDiameter(axle);
+        var dText = dInfo.value > 0 ? fmt(dInfo.value, 1) + " " + w.unit + " " + (dInfo.assumed ? "ASSUMED" : "OVERRIDE") : "—";
         return '<div class="result-row"><div class="rname">' + label +
-          '<small>Δ ' + (c ? signed(c.delta, 1) + " " + w.unit : "—") + ' · D ' + (w.diameter[axle] || "—") + ' ' + w.unit + '</small></div>' +
+          '<small>Δ ' + (c ? signed(c.delta, 1) + " " + w.unit : "—") + ' · D ' + dText + '</small></div>' +
           '<div class="rvalue">' + (c ? "per " + signed(c.per, 1) + "° / total " + signed(c.total, 1) + "°" : "—") +
-          '</div><div class="badge neutral">ESTIMATE</div></div>';
+          '</div><div class="badge neutral">' + (c && c.assumed ? "ASSUMED EST." : "ESTIMATE") + '</div></div>';
       }).join("");
       $("#toe-results").innerHTML = rows;
     }
@@ -986,7 +1132,7 @@
         ["Caster target", signed(state.vehicle.caster, 1) + "° APPROX · UNVALIDATED"],
         ["Front toe target", signed(state.vehicle.frontToe, 1) + "° PROVISIONAL"],
         ["Rear toe target", signed(state.vehicle.rearToe, 1) + "° PROVISIONAL"],
-        ["Tire diameter", (state.vehicle.tireDiameter || "—") + " USER-SUPPLIED"],
+        ["Assumed factory tire size", (state.vehicle.assumedTireSize || "—") + " ASSUMED · NOT FACTORY-VERIFIED"],
         ["Track front / rear", (state.vehicle.trackFront || "—") + " / " + (state.vehicle.trackRear || "—")]
       ].map(function (pair) {
         return '<div class="result-row"><div class="rname">' + esc(pair[0]) +
@@ -996,8 +1142,95 @@
     }
   }
 
+  function paintCalTick() {
+    var w = state.wizards.calibrate;
+    if ($("#cal-clock")) $("#cal-clock").textContent = String(w.elapsed).padStart(2, "0") + " / 30 s";
+    if ($("#cal-bar-fill")) $("#cal-bar-fill").style.width = Math.min(100, (w.elapsed / 30) * 100) + "%";
+    if ($("#cal-live")) {
+      var last = w.drift.length ? w.drift[w.drift.length - 1] : 0;
+      $("#cal-live").textContent = signed(last, 1) + "° SIM";
+    }
+    if ($("#cal-drift-status")) {
+      $("#cal-drift-status").className = "status-line sim";
+      $("#cal-drift-status").textContent = state.view.calibrateDriftRunning ? "RUNNING · SIMULATED ×10 CLOCK" :
+        w.driftDone ? "✓ 30 simulated seconds captured" : w.elapsed > 0 ? "PAUSED · resume or retake" : "Not started · simulated clock ×10";
+    }
+    var btn = $('[data-action="cal-drift-start"]');
+    if (btn) {
+      btn.disabled = w.driftDone || state.view.calibrateDriftRunning;
+      btn.textContent = w.driftDone ? "Drift complete" : w.elapsed > 0 ? "Resume 30 s drift" : "Start 30 s drift";
+    }
+    var retake = $('[data-action="cal-drift-retake"]');
+    if (retake) retake.disabled = !w.driftDone && w.elapsed === 0;
+  }
+
+  function calSheetMarkup() {
+    var w = state.wizards.calibrate;
+    var d = calibrationDecision();
+    var rows = [
+      ["Mode", "Single phone · rigid mount"],
+      ["Surface", "Flat / level / non-metallic"],
+      ["Phone seating", "Flat back / bump seated / no magnets"],
+      ["Zero / sync", w.zero.locked ? angle(w.zero.live) + " SIM" : "GATED"],
+      ["Drift samples", String(w.drift.length) + " · SIMULATED"],
+      ["Max |drift|", d ? fmt(d.max, 1) + "° SIM" : "—"],
+      ["Mean |drift|", d ? fmt(d.mean, 1) + "° SIM" : "—"],
+      ["Prototype limit", "≤ 0.25°"],
+      ["Go / no-go", d ? (d.go ? "GO" : "NO-GO") : "GATED"],
+      ["Two-device mode", "DORMANT FRAMEWORK ONLY"]
+    ].map(function (pair) {
+      return "<tr><th>" + esc(pair[0]) + "</th><td>" + esc(pair[1]) + "</td></tr>";
+    }).join("");
+    return '<table class="data-sheet"><tbody>' + rows + '</tbody></table>';
+  }
+
+  function syncCalibrate() {
+    var w = state.wizards.calibrate;
+    paintCalTick();
+    var running = !!state.view.timers.calZero;
+    var text, cls;
+    if (w.zero.locked) { text = "✓ Zero / sync locked — retake to replace"; cls = "ok"; }
+    else if (running) { text = "SETTLING · SIMULATED READING"; cls = "sim"; }
+    else if (w.zero.settled) { text = "✓ Reading settled — lock the zero"; cls = "ok"; }
+    else { text = "Start the simulated zero / sync"; cls = "sim"; }
+    setStatus("cal-zero-status", text, cls);
+    if ($("#cal-zero-value")) {
+      $("#cal-zero-value").textContent = w.zero.live === null ? "—" : angle(w.zero.live) + (w.zero.locked ? "" : " SIM");
+      $("#cal-zero-value").className = "trial-value" + (w.zero.locked ? " locked" : "");
+    }
+    var zeroBtn = $('[data-action="cal-zero"]');
+    if (zeroBtn) {
+      zeroBtn.disabled = running || w.zero.locked;
+      zeroBtn.textContent = w.zero.locked ? "Locked" : w.zero.settled ? "Lock zero" : "Start settle";
+    }
+    var zeroRetake = $('[data-action="cal-zero-retake"]');
+    if (zeroRetake) zeroRetake.disabled = !w.zero.locked && !w.zero.settled && !running;
+
+    var d = calibrationDecision();
+    if ($("#cal-metrics")) {
+      $("#cal-metrics").innerHTML =
+        '<div class="metric"><span>LOCKED ZERO · SIM</span><strong class="cyan">' + (w.zero.locked ? angle(w.zero.live) : "—") + '</strong></div>' +
+        '<div class="metric"><span>MAX |DRIFT| · SIM</span><strong class="' + (d && d.go ? "acid" : "magenta") + '">' + (d ? fmt(d.max, 1) + "°" : "—") + '</strong></div>' +
+        '<div class="metric"><span>LIMIT · PROTOTYPE</span><strong>0.25°</strong></div>';
+    }
+    if ($("#cal-decision")) {
+      $("#cal-decision").className = "decision-card" + (d ? (d.go ? " go" : " no-go") : "");
+      $("#cal-decision").innerHTML = '<span class="mono-label"> DECISION · SINGLE PHONE</span>' +
+        '<strong>' + (d ? (d.go ? "GO" : "NO-GO") : "AWAITING DATA") + '</strong>' +
+        '<span class="fineprint">' + (d ? "Max simulated drift compared with a provisional limit. Two-device together-calibration remains dormant." : "Lock the zero and complete the 30 s sample first.") + '</span>';
+    }
+    if ($("#cal-sheet-brief")) $("#cal-sheet-brief").innerHTML = calSheetMarkup();
+    if ($("#cal-results")) {
+      $("#cal-results").innerHTML =
+        '<div class="result-row"><div class="rname">Single-phone calibration<small>SIMULATED · not factory-verified · not rack-verified</small></div>' +
+        '<div class="rvalue">' + (d ? (d.go ? "GO" : "NO-GO") : "—") + '</div><div class="badge ' + (d && d.go ? "in" : "out") + '">' + (d && d.go ? "GO" : "REVIEW") + '</div></div>' +
+        calSheetMarkup();
+    }
+  }
+
   function syncWizard(task) {
     var w = state.wizards[task];
+    if (task === "calibrate") syncCalibrate();
     if (task === "measure") syncMeasure(w);
     else if (task === "toe") syncToe(w);
     else if (task === "mount") syncMount(w);
@@ -1120,6 +1353,47 @@
     render();
   }
 
+  function startCalZero() {
+    var w = state.wizards.calibrate;
+    if (w.zero.locked || w.zero.settled || state.view.timers.calZero) return;
+    clearTimer("calZero");
+    w.zero = freshTrial();
+    w.zero.status = "SETTLING";
+    var target = round1(Math.random() * 0.4 - 0.2);
+    state.view.timers.calZero = setTimeout(function () {
+      state.view.timers.calZero = null;
+      w.zero.live = target;
+      w.zero.settled = true;
+      w.zero.status = "SETTLED";
+      render();
+    }, 900);
+    render();
+  }
+
+  function startCalDrift() {
+    var w = state.wizards.calibrate;
+    if (w.driftDone) return;
+    clearTimer("calDrift");
+    w.elapsed = 0;
+    w.drift = [];
+    w.driftDone = false;
+    state.view.calibrateDriftRunning = true;
+    state.view.timers.calDrift = setInterval(function () {
+      w.elapsed += 1;
+      var v = Math.sin(w.elapsed / 3.6) * 0.09 + (Math.random() * 0.16 - 0.08);
+      w.drift.push(round1(Math.max(-0.3, Math.min(0.3, v))));
+      paintCalTick();
+      if (w.elapsed >= 30) {
+        clearTimer("calDrift");
+        state.view.calibrateDriftRunning = false;
+        w.driftDone = true;
+        invalidateSaved();
+        render();
+      }
+    }, 100);
+    render();
+  }
+
   function startYawDrift() {
     var w = state.wizards.yaw;
     if (w.driftDone) return;
@@ -1167,12 +1441,17 @@
 
   function summaryFor(task) {
     var w = state.wizards[task];
+    if (task === "calibrate") {
+      var d = calibrationDecision();
+      return "CAL " + (d ? (d.go ? "GO" : "NO-GO") : "—") + " · MAX " + (d ? fmt(d.max, 1) + "° SIM" : "—");
+    }
     if (task === "measure") {
       return "CAMBER " + CORNERS.map(function (k) { return k + " " + (w.corners[k] || "—"); }).join(" ");
     }
     if (task === "toe") {
       var f = tapeCalc("front"), r = tapeCalc("rear");
-      return "TOE F " + (f ? signed(f.total, 1) + "°" : "—") + " R " + (r ? signed(r.total, 1) + "°" : "—");
+      var source = effectiveDiameter("front").assumed ? "ASSUMED" : "OVERRIDE";
+      return "TOE " + source + " F " + (f ? signed(f.total, 1) + "°" : "—") + " R " + (r ? signed(r.total, 1) + "°" : "—");
     }
     if (task === "mount") {
       var v = mountVerdict();
@@ -1250,8 +1529,10 @@
 
   function updateField(el) {
     var value = el.type === "checkbox" ? el.checked : el.value;
-    if (el.hasAttribute("data-field")) setPath(state, el.getAttribute("data-field"), value);
+    var path = el.getAttribute("data-field") || "";
+    if (el.hasAttribute("data-field")) setPath(state, path, value);
     if (el.hasAttribute("data-toe-field")) setPath(state, el.getAttribute("data-toe-field"), value);
+    if (path.indexOf("wizards.toe.diameter.") === 0) state.wizards.toe.useAssumed = false;
     invalidateSaved();
     render();
   }
@@ -1259,26 +1540,42 @@
   function applyPreset(name) {
     var v = state.vehicle;
     if (name === "silverado") {
-      v.year = "2024"; v.model = "Chevrolet Silverado 2500HD"; v.tireDiameter = "33.0";
+      v.year = "2024"; v.model = "Chevrolet Silverado 2500HD"; v.assumedPreset = "silverado"; v.assumedTireSize = "33.0"; v.tireDiameter = "33.0";
       v.frontCamber = "0.0"; v.rearCamber = "0.0"; v.caster = "3.5";
       v.frontToe = "0.0"; v.rearToe = "0.0"; v.axle = "solid"; v.trackFront = "69.0"; v.trackRear = "68.0";
     } else if (name === "c300") {
-      v.year = "2022"; v.model = "Mercedes-Benz C300"; v.tireDiameter = "26.0";
+      v.year = "2022"; v.model = "Mercedes-Benz C300"; v.assumedPreset = "c300"; v.assumedTireSize = "26.0"; v.tireDiameter = "26.0";
       v.frontCamber = "-0.5"; v.rearCamber = "-1.0"; v.caster = "3.0";
       v.frontToe = "0.0"; v.rearToe = "0.1"; v.axle = "independent"; v.trackFront = "61.0"; v.trackRear = "61.0";
     } else if (name === "miata") {
-      v.year = "1995"; v.model = "Mazda Miata"; v.tireDiameter = "25.0";
+      v.year = "1995"; v.model = "Mazda Miata"; v.assumedPreset = "miata"; v.assumedTireSize = "25.0"; v.tireDiameter = "25.0";
       v.frontCamber = "-0.5"; v.rearCamber = "-1.0"; v.caster = "3.0";
       v.frontToe = "0.0"; v.rearToe = "0.1"; v.axle = "independent"; v.trackFront = "58.0"; v.trackRear = "58.0";
     }
-    if (name !== "custom") state.view.notice = "PROVISIONAL PRESET LOADED · NOT FACTORY-VERIFIED";
+    if (name !== "custom") {
+      state.wizards.toe.useAssumed = true;
+      syncAssumedToToe();
+      state.view.notice = "PROVISIONAL PRESET + ASSUMED TIRE SIZE · NOT FACTORY-VERIFIED";
+    }
   }
 
   function handleChange(el) {
     if (el.hasAttribute("data-field") || el.hasAttribute("data-toe-field")) {
       updateField(el);
-      if (el.getAttribute("data-field") === "vehicle.preset") {
+      var path = el.getAttribute("data-field");
+      if (path === "vehicle.preset") {
         applyPreset(el.value);
+        invalidateSaved();
+        render();
+      } else if (path === "vehicle.assumedPreset") {
+        applyAssumedPreset(el.value);
+        invalidateSaved();
+        render();
+      } else if (path === "vehicle.assumedTireSize" || path === "vehicle.tireDiameter") {
+        if (path === "vehicle.tireDiameter") state.vehicle.assumedTireSize = el.value;
+        state.wizards.toe.useAssumed = true;
+        syncAssumedToToe();
+        state.view.notice = "ASSUMED TIRE SIZE APPLIED · NOT FACTORY-VERIFIED";
         invalidateSaved();
         render();
       }
@@ -1303,6 +1600,13 @@
     else if (action === "yaw-accept") state.wizards.yaw.decisionAccepted = el.checked;
     else if (action === "spec-ack") state.vehicle.specAck = el.checked;
     else if (action === "spec-geometry-ack") state.vehicle.geometryAck = el.checked;
+    else if (action === "cal-surface-flat") state.wizards.calibrate.surface.flat = el.checked;
+    else if (action === "cal-surface-level") state.wizards.calibrate.surface.level = el.checked;
+    else if (action === "cal-surface-nonmetal") state.wizards.calibrate.surface.nonmetal = el.checked;
+    else if (action === "cal-seat-flatBack") state.wizards.calibrate.seating.flatBack = el.checked;
+    else if (action === "cal-seat-bumpSeated") state.wizards.calibrate.seating.bumpSeated = el.checked;
+    else if (action === "cal-seat-nomagnets") state.wizards.calibrate.seating.noMagnets = el.checked;
+    else if (action === "cal-decision-ack") state.wizards.calibrate.decisionAccepted = el.checked;
     else return;
     invalidateSaved();
     render();
@@ -1322,6 +1626,40 @@
         invalidateSaved();
         render();
       }, 1200);
+      render();
+      return;
+    }
+    if (action === "cal-zero") {
+      var cw = state.wizards.calibrate;
+      if (cw.zero.settled && !cw.zero.locked) {
+        cw.zero.locked = true;
+        cw.zero.status = "LOCKED";
+        invalidateSaved();
+        render();
+      } else startCalZero();
+      return;
+    }
+    if (action === "cal-zero-retake") {
+      state.wizards.calibrate.zero = freshTrial();
+      clearTimer("calZero");
+      invalidateSaved();
+      render();
+      return;
+    }
+    if (action === "cal-drift-start") { startCalDrift(); return; }
+    if (action === "cal-drift-retake") {
+      var cwd = state.wizards.calibrate;
+      clearTimer("calDrift");
+      cwd.elapsed = 0; cwd.drift = []; cwd.driftDone = false;
+      state.view.calibrateDriftRunning = false;
+      invalidateSaved();
+      render();
+      return;
+    }
+    if (action === "toe-use-assumed") {
+      state.wizards.toe.useAssumed = true;
+      syncAssumedToToe();
+      invalidateSaved();
       render();
       return;
     }
@@ -1428,6 +1766,7 @@
   /* ---------- boot ---------- */
 
   seedStateFromForm();
+  syncAssumedToToe();
   render();
   window.Sightline = Object.freeze({ state: state, render: render });
 })();

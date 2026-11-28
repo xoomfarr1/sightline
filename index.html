@@ -19,6 +19,7 @@
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#tasks">Task hub</a>
+      <a class="nav-cal" href="#wizard" data-task="calibrate">Calibrate</a>
       <a href="#how">Method</a>
       <a href="#limits">Limits</a>
       <a href="#sessions">Sessions</a>
@@ -34,16 +35,18 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">PROTOTYPE · ONE PHONE · RIGID WHEEL MOUNT</p>
-        <h1>Five jobs. One phone. <em>No invented certainty.</em></h1>
-        <p class="lede">Sightline turns a phone-on-wheel rig into a repeatable driveway workflow: measure camber, calculate toe from plates, prove the mount, test yaw drift, and save provisional vehicle targets. Each task gates the next move until its evidence is actually there.</p>
+        <h1>Six jobs. One phone. <em>No invented certainty.</em></h1>
+        <p class="lede">Sightline turns a phone-on-wheel rig into a repeatable driveway workflow: calibrate the phone, measure camber, calculate toe from plates, prove the mount, test yaw drift, and save provisional vehicle targets. Each task gates the next move until its evidence is actually there.</p>
         <div class="actions">
           <a class="btn primary" href="#tasks">Choose a task <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="#wizard" data-task="calibrate">Calibrate phone</a>
           <a class="btn ghost" href="#limits">Read the limits</a>
         </div>
         <div class="hero-chips" aria-label="Prototype scope">
           <span class="chip acid">CAMBER · GRAVITY</span>
           <span class="chip cyan">CASTER · ±20° SWEEP</span>
           <span class="chip magenta">TOE · PLATES ONLY</span>
+          <span class="chip acid">TIRE SIZE · ASSUMED, NOT VERIFIED</span>
           <span class="chip muted">TWO-PHONE SWAP · DORMANT FRAMEWORK</span>
         </div>
         <p class="hero-note">Offline static prototype · No account · No upload · Every sensor-style readout is labelled <b>SIMULATED</b></p>
@@ -87,12 +90,12 @@
         <article class="fact">
           <span class="fact-index">03</span>
           <h3>Toe comes from plates</h3>
-          <p>Sightline does <b>not</b> infer toe from sequential yaw. Tape distances and a user-supplied tire diameter feed the toe calculator.</p>
+          <p>Sightline does <b>not</b> infer toe from sequential yaw. Tape distances and an ASSUMED factory tire diameter (overridable) feed the toe calculator.</p>
         </article>
         <article class="fact">
           <span class="fact-index">04</span>
           <h3>Specs stay provisional</h3>
-          <p>Silverado 2500HD and C300 entries are aftermarket-style targets, not factory-verified data. Tire diameter is always user-supplied.</p>
+          <p>Silverado 2500HD and C300 entries are aftermarket-style targets, not factory-verified data. Tire diameter starts as an ASSUMED factory value and is user-overridable.</p>
         </article>
       </div>
     </div>
@@ -152,6 +155,15 @@
       </div>
 
       <div class="task-grid" id="task-grid">
+        <button class="task-card" type="button" data-task="calibrate">
+          <span class="task-icon"><img src="assets/sightline-mark.svg" alt=""></span>
+          <span class="task-copy">
+            <span class="mono-label">TASK 00 · CALIBRATE</span>
+            <strong>Calibrate phone</strong>
+            <small>Single-phone zero, settle, 30 s drift, go/no-go. Two-device mode dormant.</small>
+          </span>
+          <span class="task-status" data-task-state="calibrate">READY</span>
+        </button>
         <button class="task-card" type="button" data-task="measure">
           <span class="task-icon"><img src="assets/wheel-camber.svg" alt=""></span>
           <span class="task-copy">
@@ -166,7 +178,7 @@
           <span class="task-copy">
             <span class="mono-label">TASK 02 · TAPE GEOMETRY</span>
             <strong>Toe plates</strong>
-            <small>Front/rear tape distances + tire diameter → per-wheel and total toe.</small>
+            <small>Front/rear tapes + ASSUMED tire size → per-wheel and total toe.</small>
           </span>
           <span class="task-status" data-task-state="toe">READY</span>
         </button>
@@ -193,7 +205,7 @@
           <span class="task-copy">
             <span class="mono-label">TASK 05 · PROFILE</span>
             <strong>Vehicle / spec</strong>
-            <small>Provisional targets, user tire diameter, no factory claim.</small>
+            <small>Provisional targets, ASSUMED tire size, no factory claim.</small>
           </span>
           <span class="task-status" data-task-state="spec">READY</span>
         </button>
@@ -285,6 +297,8 @@
   <input type="text" data-seed="vehicle.model" value="Mazda Miata">
   <input type="text" data-seed="vehicle.vin" value="">
   <input type="text" data-seed="vehicle.preset" value="miata">
+  <input type="text" data-seed="vehicle.assumedPreset" value="miata">
+  <input type="text" data-seed="vehicle.assumedTireSize" value="25.0">
   <input type="text" data-seed="vehicle.tireDiameter" value="25.0">
   <input type="text" data-seed="vehicle.frontCamber" value="-0.5">
   <input type="text" data-seed="vehicle.rearCamber" value="-1.0">

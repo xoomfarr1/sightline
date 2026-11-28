@@ -64,17 +64,16 @@ professional rack; no fixed accuracy number until we have our own repeatable tes
 data; no Android parity promise without a sensor check; no trademark or
 registration claim.
 
-### Selected vs applied
+### Selected vs applied (updated on name approval)
 
-- **Selected (this task):** Sightline — a preliminary recommendation with the caveat above.
-- **Applied (this task): NONE.** No rename was applied. `index.html`,
-  `assets/styles.css`, `assets/app.js`, `README.md`, and `RESEARCH.md` were not edited;
-  no URLs, base paths, manifests, or metadata were changed; no commits were made.
-- **Pre-existing state (honest note):** the prototype in `index.html` already renders
-  "Sightline" as its working brand (page title, header, footer, and a favicon link to
-  `assets/sightline-mark.svg`). That is prior work, not an action taken here.
-- **Gated:** domain/registration, app-store listings, package metadata, and any formal
-  rollout stay untouched until clearance is run and the user explicitly approves.
+- **Approved by Zach (via Vesper):** Sightline — name confirmed for the product.
+- **Applied site brand:** the prototype already rendered "Sightline" before approval;
+  it remains the applied working brand in page title, header, footer, favicon.
+- **Legal clearance still NOT run:** no USPTO, domain, app-store, or counsel check.
+  "Approved" is Zach's product decision, not a trademark clearance.
+- **Gated:** domain/registration, app-store listings, formal legal rollout remain
+  untouched until clearance is run. The new public repo `xoomfarr1/sightline`
+  is a product prototype publication, not a trademark claim.
 
 ---
 
