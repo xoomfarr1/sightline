@@ -42,7 +42,7 @@ Every step gates Continue on its prerequisite, supports back/forward, settle-the
 
 Every vehicle is assumed to have a factory tire size. It is prefilled from a labelled preset (Silverado 2500HD · ASSUMED 33.0 in, C300 · ASSUMED 26.0 in, Miata · ASSUMED 25.0 in), is user-overridable, and is always labelled **ASSUMED · NOT FACTORY-VERIFIED · NOT RACKED**.
 
-## Design language (inherited from Openbearing, not invented)
+## Design language (inherited from Zach's brand, not invented)
 
 Exact tokens from the products page: `--ink #0d0e10`, `--ink-2 #12161b`, `--ink-3 #171c22`, `--line #26313a`, `--text #eef3f5`, `--muted #a9b9c4`, `--acid #a3e04c`, `--cyan #31e4ff`, `--magenta #ff4fd8`. Mono type for numbers/labels/status. 44px+ controls, visible focus rings, `prefers-reduced-motion` respected, responsive to 320px.
 
