@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sightline — Support</title>
+<meta name="description" content="Sightline support and honest product limitations.">
+<link rel="icon" href="assets/sightline-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .legal { max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; }
+  .legal h1 { font: 800 clamp(2rem, 4vw, 3rem)/1.1 var(--sans); margin: 0 0 12px; }
+  .legal h2 { font: 700 1.1rem var(--sans); margin: 32px 0 10px; color: var(--acid); }
+  .legal p, .legal li { color: var(--muted); line-height: 1.7; font-size: 15px; }
+  .legal a { color: var(--cyan); }
+  .legal .mono-label { margin-bottom: 18px; display: block; }
+</style>
+</head>
+<body>
+<main class="legal">
+  <span class="mono-label">SIGHTLINE · SUPPORT</span>
+  <h1>Support</h1>
+  <p>Sightline is a guided DIY wheel-angle reference aid. It is not a professional alignment rack, and it does not provide certified or factory-verified measurements.</p>
+
+  <h2>Contact</h2>
+  <p>Email <a href="mailto:zach@zacharymonroe.com">zach@zacharymonroe.com</a> or call (206) 413-9250. Include your device model, iOS version, and a description of the step where you got stuck.</p>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>A physical iPhone with iOS 17 or later. CoreMotion has no live sensor data in the Simulator.</li>
+    <li>A rigid wheel mount with the phone back parallel to the wheel plane and no magnets.</li>
+    <li>A flat, level, non-metallic work area for calibration and drift checks.</li>
+  </ul>
+
+  <h2>Known limits — read before measuring</h2>
+  <ul>
+    <li>Camber is an estimate from gravity. Sign convention and repeatability on a real car are not yet validated.</li>
+    <li>Caster is a steer-sweep approximation, labelled APPROXIMATE / UNVALIDATED in the app.</li>
+    <li>Toe is calculated from toe-plate tape distances and tire diameter only. Sequential phone yaw is not used as toe in single-device mode.</li>
+    <li>Factory tire size is assumed and user-overridable. It is not a verified manufacturer figure.</li>
+    <li>Vehicle targets are provisional user entries, not factory specifications.</li>
+    <li>Two-phone swap mode is dormant framework and is not available.</li>
+  </ul>
+
+  <h2>Privacy</h2>
+  <p>No account, no upload, no analytics, no network. See the <a href="privacy-policy.html">privacy policy</a>.</p>
+
+  <h2>Prototype workspace</h2>
+  <p>The browser prototype is at <a href="index.html">the Sightline workspace</a>. Sensor-style readouts there are labelled SIMULATED.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "_status": "SUBMISSION DRAFT — not submitted, not reviewed. Team ID and screenshots still need a Mac.",
+  "app_name": "Sightline",
+  "name_status": "APPROVED as a product name by Zach. NO trademark, domain, or App Store name clearance has been performed.",
+  "bundle_id": "com.zacharymonroe.sightline",
+  "primary_category": "Auto & Vehicles",
+  "secondary_category": "Utilities",
+  "subtitle": "Guided DIY wheel-angle checks",
+  "promotional_text": "Paste this only for a version update; leave blank at initial release.",
+  "description": "Sightline is a guided, local-only reference aid for people checking wheel angles at home. It is built around one iPhone on a rigid wheel mount and a step-by-step workflow that tells you what to do next.\n\nWHAT IT DOES\n- Camber: an estimate from the iPhone's gravity sensor. No accuracy number is claimed.\n- Toe: calculated only from your front and rear toe-plate tape distances and tire diameter. Phone yaw is NOT used as a toe measurement in single-device mode.\n- Caster: a steer-sweep estimate that is APPROXIMATE and UNVALIDATED. It is not a rack reading.\n- Mount bench: repeatability checks across five refits, a flip and a flex trial. These are workflow heuristics, not certifications.\n- Stability: a 30-second drift decision test. It does not derive alignment angles.\n\nHONEST LIMITS\n- This app is not a substitute for a professional alignment rack. Verify safety-critical or persistent-pull cases with a qualified shop.\n- Tire size is ASSUMED and user-overridable. It is not factory-verified.\n- Vehicle targets and tolerances are provisional user entries, not factory specifications. Unknown values are shown as unknown, never zero.\n- Two-phone swap mode is dormant framework only and is not available.\n\nPRIVACY\nEverything stays on your iPhone. There is no account, no sign-in, no upload, no analytics, and no network access. Motion data is processed on device only.\n\nThe name Sightline is approved internally; no trademark clearance has been performed.",
+  "keywords": "alignment,camber,toe plates,caster,wheel,diy,garage,suspension",
+  "privacy_policy_url": "https://xoomfarr1.github.io/sightline/privacy-policy.html",
+  "support_url": "https://xoomfarr1.github.io/sightline/support.html",
+  "marketing_url": "",
+  "release_type": "manual after TestFlight",
+  "price_and_availability": "Decide with Zach. No subscription is assumed; competitor research preferred a one-time unlock.",
+  "export_compliance": {
+    "uses_non_exempt_encryption": false,
+    "note": "ITSAppUsesNonExemptEncryption is set false in Info.plist; confirm this remains true before submission."
+  },
+  "version": "1.0",
+  "build": "1",
+  "screenshots": {
+    "status": "NOT PRODUCED — must be captured from a physical iPhone on a Mac.",
+    "copy_rule": "Any screenshot showing a numeric reading must be a real capture or clearly labelled SIMULATED. Never present a synthetic session as field data."
+  },
+  "review_notes_file": "review_notes.txt",
+  "privacy_nutrition_file": "privacy_nutrition_labels.md"
+}
