@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Thrust line and solid axle diagram</title>
+  <desc id="desc">Top view of a rear axle with vehicle centerline and a slightly offset thrust line, labelled provisional.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26313a" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#0d0e10"/>
+  <rect width="640" height="360" fill="url(#grid)" opacity=".5"/>
+
+  <text x="36" y="44" fill="#a3e04c" font-family="monospace" font-size="14" letter-spacing="3">SIGHTLINE · THRUST REFERENCE</text>
+  <text x="36" y="64" fill="#a9b9c4" font-family="monospace" font-size="11">PROVISIONAL GEOMETRY · NOT FACTORY DATA</text>
+
+  <rect x="70" y="42" width="500" height="276" rx="24" fill="none" stroke="#26313a" stroke-width="2"/>
+  <line x1="320" y1="42" x2="320" y2="318" stroke="#a9b9c4" stroke-width="2" stroke-dasharray="7 7"/>
+  <text x="330" y="60" fill="#a9b9c4" font-family="monospace" font-size="11">VEHICLE CENTERLINE</text>
+
+  <g transform="rotate(-3 320 240)">
+    <rect x="92" y="216" width="456" height="48" rx="20" fill="#12161b" stroke="#31e4ff" stroke-width="3"/>
+    <circle cx="122" cy="240" r="22" fill="#0d0e10" stroke="#eef3f5" stroke-width="3"/>
+    <circle cx="518" cy="240" r="22" fill="#0d0e10" stroke="#eef3f5" stroke-width="3"/>
+    <line x1="320" y1="240" x2="320" y2="94" stroke="#a3e04c" stroke-width="4"/>
+    <path d="M320 94 L312 112 L328 112 Z" fill="#a3e04c"/>
+    <text x="334" y="132" fill="#a3e04c" font-family="monospace" font-size="12">THRUST LINE</text>
+  </g>
+
+  <rect x="36" y="278" width="284" height="56" rx="10" fill="#12161b" stroke="#ff4fd8"/>
+  <text x="50" y="300" fill="#ff4fd8" font-family="monospace" font-size="12">SOLID AXLE: THRUST ≈ AXLE</text>
+  <text x="50" y="320" fill="#a9b9c4" font-family="monospace" font-size="10">INDEPENDENT REAR: TREAT SEPARATELY</text>
+
+  <text x="430" y="326" fill="#31e4ff" font-family="monospace" font-size="11">TRACK / OFFSET ARE USER INPUTS</text>
+</svg>

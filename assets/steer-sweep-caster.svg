@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Caster steer sweep diagram</title>
+  <desc id="desc">Top view of a wheel at minus twenty and plus twenty degrees of steer with a camber-change callout.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26313a" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#0d0e10"/>
+  <rect width="640" height="360" fill="url(#grid)" opacity=".5"/>
+
+  <text x="36" y="44" fill="#a3e04c" font-family="monospace" font-size="14" letter-spacing="3">SIGHTLINE · ±20° STEER SWEEP</text>
+  <text x="36" y="64" fill="#a9b9c4" font-family="monospace" font-size="11">TOP VIEW · CASTER FROM CAMBER CHANGE</text>
+
+  <circle cx="320" cy="196" r="128" fill="none" stroke="#26313a" stroke-width="1.5" stroke-dasharray="4 7"/>
+  <path d="M192 196 A128 128 0 0 1 448 196" fill="none" stroke="#ff4fd8" stroke-width="3"/>
+  <path d="M192 196 A128 128 0 0 1 234 89" fill="none" stroke="#31e4ff" stroke-width="3"/>
+  <path d="M406 89 A128 128 0 0 1 448 196" fill="none" stroke="#31e4ff" stroke-width="3"/>
+
+  <g transform="rotate(-20 320 196)">
+    <rect x="300" y="52" width="40" height="288" rx="18" fill="#12161b" stroke="#31e4ff" stroke-width="3" opacity=".8"/>
+    <line x1="320" y1="70" x2="320" y2="322" stroke="#31e4ff" stroke-width="2" stroke-dasharray="6 6"/>
+  </g>
+  <g transform="rotate(20 320 196)">
+    <rect x="300" y="52" width="40" height="288" rx="18" fill="#12161b" stroke="#a3e04c" stroke-width="3" opacity=".8"/>
+    <line x1="320" y1="70" x2="320" y2="322" stroke="#a3e04c" stroke-width="2" stroke-dasharray="6 6"/>
+  </g>
+
+  <line x1="320" y1="36" x2="320" y2="356" stroke="#a9b9c4" stroke-width="1.5" stroke-dasharray="7 7"/>
+  <circle cx="320" cy="196" r="12" fill="#0d0e10" stroke="#ff4fd8" stroke-width="3"/>
+  <circle cx="320" cy="196" r="3" fill="#ff4fd8"/>
+
+  <g fill="#eef3f5" font-family="monospace" font-size="12">
+    <text x="66" y="300" fill="#31e4ff">−20°</text>
+    <text x="548" y="300" fill="#a3e04c">+20°</text>
+    <text x="286" y="30">0°</text>
+  </g>
+
+  <rect x="424" y="42" width="180" height="76" rx="10" fill="#12161b" stroke="#ff4fd8"/>
+  <text x="438" y="66" fill="#ff4fd8" font-family="monospace" font-size="12" letter-spacing="1">APPROX · UNVALIDATED</text>
+  <text x="438" y="88" fill="#eef3f5" font-family="monospace" font-size="14">NOT A RACK CASTER</text>
+  <text x="438" y="106" fill="#a9b9c4" font-family="monospace" font-size="10">CAMBER CHANGE IS THE ONLY INPUT</text>
+
+  <text x="36" y="340" fill="#31e4ff" font-family="monospace" font-size="11">SWEEP · SETTLE · LOCK · RETAKE</text>
+</svg>

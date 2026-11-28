@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">Alignment datum favicon — one-color on dark tile</title>
+  <!-- Favicon / one-color variant. Same geometry as mark.svg, single accent only.
+       Tokens (assets/styles.css :root): tile = ink #0d0e10 ; all marks = acid #a3e04c.
+       Meaning is carried by geometry, not hue, so it survives one-color reproduction.
+       Simplified stroke weights stay legible at 16px. -->
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#0d0e10"/>
+
+  <g fill="none" stroke="#a3e04c" stroke-width="5" stroke-linecap="round">
+    <path d="M55.766 35.340 A24 24 0 0 1 35.340 55.766"/>
+    <path d="M28.660 55.766 A24 24 0 0 1 8.234 35.340"/>
+    <path d="M8.234 28.660 A24 24 0 0 1 28.660 8.234"/>
+    <path d="M35.340 8.234 A24 24 0 0 1 55.766 28.660"/>
+  </g>
+
+  <line x1="5" y1="32" x2="59" y2="32" stroke="#a3e04c" stroke-width="4" stroke-linecap="round"/>
+
+  <g fill="none" stroke="#a3e04c" stroke-width="4" stroke-linecap="round">
+    <line x1="8" y1="24" x2="8" y2="40"/>
+    <line x1="56" y1="24" x2="56" y2="40"/>
+  </g>
+
+  <circle cx="32" cy="32" r="6" fill="#a3e04c"/>
+  <circle cx="32" cy="32" r="2.5" fill="#0d0e10"/>
+</svg>

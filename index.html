@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sightline — Alignment you can repeat</title>
+<title>Sightline — Alignment, repeated</title>
+<meta name="description" content="Sightline prototype: five gated alignment tasks for one phone on a rigid wheel mount.">
 <link rel="icon" href="assets/sightline-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/styles.css">
 </head>
@@ -12,15 +13,16 @@
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="#" aria-label="Sightline home">
+    <a class="brand" href="#main" aria-label="Sightline home">
       <img class="mark" src="assets/sightline-mark.svg" alt="">
       <span class="brand-text"><strong>SIGHTLINE</strong><small>ALIGNMENT, REPEATED</small></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#wizard">Measure</a>
+      <a href="#tasks">Task hub</a>
+      <a href="#how">Method</a>
+      <a href="#limits">Limits</a>
       <a href="#sessions">Sessions</a>
-      <a class="nav-cta" href="#wizard">Start a session</a>
+      <a class="nav-cta" href="#wizard">Open workspace</a>
     </nav>
   </div>
 </header>
@@ -30,26 +32,68 @@
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow">PHONE + ADAPTER · GUIDED WORKFLOW</p>
-        <h1>The alignment app that <em>won't let you measure it wrong.</em></h1>
-        <p class="lede">Clip your phone to the wheel, pick your rim size, and follow along. One step at a time, with a live readout that tells you when the reading has settled. No jargon. No guessing.</p>
+      <div class="hero-copy">
+        <p class="eyebrow">PROTOTYPE · ONE PHONE · RIGID WHEEL MOUNT</p>
+        <h1>Five jobs. One phone. <em>No invented certainty.</em></h1>
+        <p class="lede">Sightline turns a phone-on-wheel rig into a repeatable driveway workflow: measure camber, calculate toe from plates, prove the mount, test yaw drift, and save provisional vehicle targets. Each task gates the next move until its evidence is actually there.</p>
         <div class="actions">
-          <a class="btn primary" href="#wizard">Start measuring <span aria-hidden="true">→</span></a>
-          <a class="btn ghost" href="#how">See how it works</a>
+          <a class="btn primary" href="#tasks">Choose a task <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="#limits">Read the limits</a>
         </div>
-        <p class="hero-note">Works offline · Private by default · One-time unlock, no subscription</p>
+        <div class="hero-chips" aria-label="Prototype scope">
+          <span class="chip acid">CAMBER · GRAVITY</span>
+          <span class="chip cyan">CASTER · ±20° SWEEP</span>
+          <span class="chip magenta">TOE · PLATES ONLY</span>
+          <span class="chip muted">TWO-PHONE SWAP · DORMANT FRAMEWORK</span>
+        </div>
+        <p class="hero-note">Offline static prototype · No account · No upload · Every sensor-style readout is labelled <b>SIMULATED</b></p>
       </div>
-      <div class="hero-panel" aria-hidden="true">
-        <div class="panel-bar"><span></span><span></span><b>SESSION · LIVE</b></div>
-        <div class="panel-body">
-          <div class="panel-line"><span>Front left camber</span><b class="ok" id="hero-fl">−0.8°</b></div>
-          <div class="panel-line"><span>Front right camber</span><b class="ok" id="hero-fr">−0.7°</b></div>
-          <div class="panel-line"><span>Cross camber</span><b class="ok">0.1°</b></div>
-          <div class="panel-line"><span>Reading status</span><b class="acid" id="hero-status">SETTLED</b></div>
-          <div class="panel-graph"><i style="height:38%"></i><i style="height:62%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:88%"></i><i style="height:76%"></i><i style="height:92%"></i><i style="height:84%"></i><i style="height:96%"></i><i style="height:90%"></i><i style="height:86%"></i><i style="height:93%"></i></div>
-          <p class="panel-caption">STABILIZATION WINDOW · 2.0s · HOLD STEADY</p>
+
+      <div class="hero-panel" aria-label="Example readout, simulated">
+        <div class="panel-bar"><span></span><span></span><b>DEMO READOUT · SIMULATED</b></div>
+        <div class="hero-figure">
+          <img src="assets/wheel-camber.svg" alt="Diagram of a wheel tilted relative to a gravity plumb line">
+          <span class="sim-stamp">SIMULATED</span>
         </div>
+        <div class="panel-body">
+          <div class="panel-line"><span>Front left camber</span><b class="ok">−0.8° <small>SIM</small></b></div>
+          <div class="panel-line"><span>Front right camber</span><b class="ok">−0.7° <small>SIM</small></b></div>
+          <div class="panel-line"><span>Toe source</span><b class="acid">TOE PLATES</b></div>
+          <div class="panel-line"><span>Reading status</span><b class="acid">SETTLED · THEN LOCKED</b></div>
+          <p class="panel-caption">STABILIZATION WINDOW · HOLD STEADY · LOCK MANUALLY</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONESTY STRIP -->
+  <section class="fact-strip" id="limits" aria-labelledby="limits-title">
+    <div class="wrap">
+      <div class="fact-head">
+        <p class="eyebrow">WHAT THIS PROTOTYPE ACTUALLY CLAIMS</p>
+        <h2 id="limits-title">The method is the feature.</h2>
+      </div>
+      <div class="fact-grid">
+        <article class="fact">
+          <span class="fact-index">01</span>
+          <h3>Camber comes from gravity</h3>
+          <p>The phone's gravity vector supplies the plumb reference. No rack, no calibration to factory geometry, no hidden correction.</p>
+        </article>
+        <article class="fact">
+          <span class="fact-index">02</span>
+          <h3>Caster is an approximation</h3>
+          <p>A ±20° steer sweep observes camber change. It is labelled <b>APPROX · UNVALIDATED</b> everywhere it appears.</p>
+        </article>
+        <article class="fact">
+          <span class="fact-index">03</span>
+          <h3>Toe comes from plates</h3>
+          <p>Sightline does <b>not</b> infer toe from sequential yaw. Tape distances and a user-supplied tire diameter feed the toe calculator.</p>
+        </article>
+        <article class="fact">
+          <span class="fact-index">04</span>
+          <h3>Specs stay provisional</h3>
+          <p>Silverado 2500HD and C300 entries are aftermarket-style targets, not factory-verified data. Tire diameter is always user-supplied.</p>
+        </article>
       </div>
     </div>
   </section>
@@ -58,57 +102,128 @@
   <section class="section" id="how">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">BUILT AROUND YOUR DRIVEWAY</p>
-        <h2>Four steps. One straight answer.</h2>
-        <p>The hard part of alignment isn't the math — it's getting a reading you can trust twice. We handle both.</p>
+        <p class="eyebrow">METHOD</p>
+        <h2>Repeatable beats clever.</h2>
+        <p>Every workspace follows the same shape: prepare, settle, lock, review, save. You can always go back — but you cannot skip evidence.</p>
       </div>
       <div class="cards how-cards">
-        <article class="card">
+        <article class="card graphic-card">
+          <img src="assets/wheel-camber.svg" alt="">
           <div class="card-num">01</div>
-          <h3>Fit the arm</h3>
-          <p>Tell us your wheel diameter. The telescoping arm guide shows exactly where to lock each side.</p>
+          <h3>Plumb the wheel</h3>
+          <p>Fit the rigid arm, then let gravity define vertical. The reading settles before the lock button wakes up.</p>
         </article>
-        <article class="card">
+        <article class="card graphic-card">
+          <img src="assets/steer-sweep-caster.svg" alt="">
           <div class="card-num">02</div>
-          <h3>Check your setup</h3>
-          <p>Level surface, phone calibrated, wheel free to move. We catch the mistakes that wreck repeatability.</p>
+          <h3>Sweep the steer</h3>
+          <p>Roll through ±20° to observe camber change. Treat the caster estimate as a direction check, not a certified number.</p>
         </article>
-        <article class="card">
+        <article class="card graphic-card">
+          <img src="assets/toe-plates.svg" alt="">
           <div class="card-num">03</div>
-          <h3>Follow the wizard</h3>
-          <p>One screen per action. Live angle settles, we lock it. Front left, front right, rear left, rear right.</p>
+          <h3>Tape the plates</h3>
+          <p>Front and rear tape distances make a geometry estimate. The formula note tells you exactly what it ignores.</p>
         </article>
-        <article class="card">
+        <article class="card graphic-card">
+          <img src="assets/thrust-line.svg" alt="">
           <div class="card-num">04</div>
-          <h3>Read the result</h3>
-          <p>Camber, toe, caster — judged against your target spec. Save it, compare before and after, share a report.</p>
+          <h3>Check the reference</h3>
+          <p>Solid-axle and independent layouts are labelled separately. Thrust is never presented as a factory alignment.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- WIZARD -->
+  <!-- TASK HUB -->
+  <section class="section task-section" id="tasks">
+    <div class="wrap">
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">TASK HUB</p>
+          <h2>Pick the job. We'll gate the rest.</h2>
+          <p>Choose a bench. The workspace keeps its own progress, results, and history entry.</p>
+        </div>
+        <div class="hub-key" aria-label="Workspace key">
+          <span><i class="key-dot done"></i> DONE</span>
+          <span><i class="key-dot active"></i> ACTIVE</span>
+          <span><i class="key-dot locked"></i> LOCKED</span>
+        </div>
+      </div>
+
+      <div class="task-grid" id="task-grid">
+        <button class="task-card" type="button" data-task="measure">
+          <span class="task-icon"><img src="assets/wheel-camber.svg" alt=""></span>
+          <span class="task-copy">
+            <span class="mono-label">TASK 01 · RIGID MOUNT</span>
+            <strong>Measure</strong>
+            <small>Four corners, settle-then-lock camber. Existing flow, still working.</small>
+          </span>
+          <span class="task-status" data-task-state="measure">READY</span>
+        </button>
+        <button class="task-card" type="button" data-task="toe">
+          <span class="task-icon"><img src="assets/toe-plates.svg" alt=""></span>
+          <span class="task-copy">
+            <span class="mono-label">TASK 02 · TAPE GEOMETRY</span>
+            <strong>Toe plates</strong>
+            <small>Front/rear tape distances + tire diameter → per-wheel and total toe.</small>
+          </span>
+          <span class="task-status" data-task-state="toe">READY</span>
+        </button>
+        <button class="task-card" type="button" data-task="mount">
+          <span class="task-icon"><img src="assets/sightline-mark.svg" alt=""></span>
+          <span class="task-copy">
+            <span class="mono-label">TASK 03 · BENCH CHECK</span>
+            <strong>Mount fit + flex</strong>
+            <small>Five refits, flip orientation, flex check. Prototype thresholds only.</small>
+          </span>
+          <span class="task-status" data-task-state="mount">READY</span>
+        </button>
+        <button class="task-card" type="button" data-task="yaw">
+          <span class="task-icon"><img src="assets/thrust-line.svg" alt=""></span>
+          <span class="task-copy">
+            <span class="mono-label">TASK 04 · DECISION TEST</span>
+            <strong>Yaw decision</strong>
+            <small>30 s drift, cross-corner re-mount, go/no-go data sheet.</small>
+          </span>
+          <span class="task-status" data-task-state="yaw">READY</span>
+        </button>
+        <button class="task-card" type="button" data-task="spec">
+          <span class="task-icon"><img src="assets/steer-sweep-caster.svg" alt=""></span>
+          <span class="task-copy">
+            <span class="mono-label">TASK 05 · PROFILE</span>
+            <strong>Vehicle / spec</strong>
+            <small>Provisional targets, user tire diameter, no factory claim.</small>
+          </span>
+          <span class="task-status" data-task-state="spec">READY</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE -->
   <section class="section wizard-section" id="wizard">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">GUIDED MEASUREMENT</p>
-        <h2>Let's measure your wheels.</h2>
-        <p>Answer a few things, then we'll walk you through every corner. You can go back at any time.</p>
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">GUIDED WORKSPACE</p>
+          <h2 id="workspace-title">Measure · guided workspace</h2>
+          <p id="workspace-sub">Continue unlocks only when the current step's evidence is present.</p>
+        </div>
+        <span class="task-badge" id="task-badge">TASK 01 · MEASURE</span>
       </div>
 
       <div class="wizard" id="app">
         <aside class="wizard-rail" aria-label="Progress">
-          <ol class="steps" id="step-list">
-            <li data-step="0" class="active"><span class="dot">1</span><span>Vehicle</span></li>
-            <li data-step="1"><span class="dot">2</span><span>Fit the arm</span></li>
-            <li data-step="2"><span class="dot">3</span><span>Setup check</span></li>
-            <li data-step="3"><span class="dot">4</span><span>Calibrate</span></li>
-            <li data-step="4"><span class="dot">5</span><span>Measure</span></li>
-            <li data-step="5"><span class="dot">6</span><span>Results</span></li>
-          </ol>
+          <div class="rail-task">
+            <span class="mono-label">ACTIVE TASK</span>
+            <strong id="rail-task-name">Measure</strong>
+          </div>
+          <ol class="steps" id="step-list"></ol>
           <div class="rail-foot">
             <div class="profile-chip"><span class="chip-dot"></span><span id="rail-vehicle">No vehicle set</span></div>
-            <div class="profile-chip"><span class="chip-dot cyan"></span><span id="rail-wheel">Wheel size —</span></div>
+            <div class="profile-chip"><span class="chip-dot cyan"></span><span id="rail-wheel">Wheel —</span></div>
+            <div class="profile-chip"><span class="chip-dot magenta"></span><span id="rail-mode">SIMULATED where noted</span></div>
           </div>
         </aside>
 
@@ -116,159 +231,40 @@
           <div class="wizard-topbar">
             <span class="step-counter" id="step-counter">STEP 1 OF 6</span>
             <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="progress-fill"></i></div>
+            <span class="topbar-tag">GATED</span>
           </div>
 
-          <!-- STEP 0: VEHICLE -->
-          <div class="step-panel active" data-panel="0">
-            <p class="eyebrow">STEP 1 · VEHICLE</p>
-            <h2 class="panel-title">What are we working on?</h2>
-            <p class="panel-sub">We'll save these settings so next time is one tap.</p>
+          <div id="panel-stack" class="panel-stack"></div>
 
-            <div class="field-grid">
-              <label class="field"><span>Vehicle name</span><input id="v-name" type="text" placeholder="e.g. '95 Miata" value="Weekend Miata"></label>
-              <label class="field"><span>Year</span><input id="v-year" type="number" min="1950" max="2030" value="1995"></label>
-              <label class="field"><span>Make / model</span><input id="v-model" type="text" placeholder="e.g. Mazda Miata" value="Mazda Miata"></label>
-              <label class="field"><span>VIN (optional)</span><input id="v-vin" type="text" placeholder="For your records"></label>
-            </div>
-
-            <fieldset class="choice-set">
-              <legend>What do you want to measure?</legend>
-              <label class="choice"><input type="checkbox" name="mode" value="Camber" checked><span><b>Camber</b><small>Tilt of the wheel</small></span></label>
-              <label class="choice"><input type="checkbox" name="mode" value="Toe" checked><span><b>Toe</b><small>Pointing in or out</small></span></label>
-              <label class="choice"><input type="checkbox" name="mode" value="Caster"><span><b>Caster</b><small>Steering axis angle</small></span></label>
-              <label class="choice"><input type="checkbox" name="mode" value="Thrust"><span><b>Thrust angle</b><small>Rear axle reference</small></span></label>
-            </fieldset>
-
-            <div class="note"><b>Keep it private.</b> Vehicle details stay on this device. No account, no upload.</div>
-          </div>
-
-          <!-- STEP 1: FIT THE ARM -->
-          <div class="step-panel" data-panel="1">
-            <p class="eyebrow">STEP 2 · FIT THE ARM</p>
-            <h2 class="panel-title">What size wheel?</h2>
-            <p class="panel-sub">The Sightline arm telescopes to fit most wheels. Pick your diameter and we'll show you where to lock it.</p>
-
-            <div class="arm-layout">
-              <div class="arm-visual" aria-hidden="true">
-                <svg viewBox="0 0 260 260" class="arm-svg">
-                  <circle cx="130" cy="130" r="104" fill="none" stroke="#26313a" stroke-width="18"/>
-                  <circle cx="130" cy="130" r="104" fill="none" stroke="#a3e04c" stroke-width="2" stroke-dasharray="6 8"/>
-                  <circle cx="130" cy="130" r="70" fill="none" stroke="#26313a" stroke-width="10"/>
-                  <circle cx="130" cy="130" r="14" fill="#0d0e10" stroke="#a3e04c" stroke-width="3"/>
-                  <line x1="26" y1="130" x2="234" y2="130" stroke="#ff4fd8" stroke-width="6" stroke-linecap="round"/>
-                  <line x1="26" y1="130" x2="26" y2="108" stroke="#31e4ff" stroke-width="3"/>
-                  <line x1="234" y1="130" x2="234" y2="108" stroke="#31e4ff" stroke-width="3"/>
-                  <text x="130" y="60" text-anchor="middle" fill="#a9b9c4" font-size="11" font-family="monospace" id="arm-label">Ø 16"</text>
-                </svg>
-              </div>
-              <div class="arm-controls">
-                <label class="field"><span>Wheel diameter</span>
-                  <select id="wheel-size">
-                    <option value="13">13"</option><option value="14">14"</option><option value="15">15"</option>
-                    <option value="16" selected>16"</option><option value="17">17"</option><option value="18">18"</option>
-                    <option value="19">19"</option><option value="20">20"</option><option value="21">21"</option>
-                    <option value="22">22"</option><option value="24">24" (truck)</option>
-                  </select>
-                </label>
-                <div class="readout-box">
-                  <span class="mono-label">ARM EXTENSION</span>
-                  <strong class="mono-value" id="arm-ext">—</strong>
-                  <div class="tick-row" id="tick-row" aria-hidden="true"></div>
-                </div>
-                <div class="howto">
-                  <ol><li>Loosen both thumb wheels.</li><li>Slide each arm out to the mark shown.</li><li>Tighten until snug — don't overtighten.</li></ol>
-                </div>
-              </div>
-            </div>
-            <div class="note"><b>Fits 13"–24".</b> Use the included extension collars above 22". Not sure? Measure across the tire and round to the nearest inch.</div>
-          </div>
-
-          <!-- STEP 2: SETUP CHECK -->
-          <div class="step-panel" data-panel="2">
-            <p class="eyebrow">STEP 3 · SETUP CHECK</p>
-            <h2 class="panel-title">Three quick checks.</h2>
-            <p class="panel-sub">These are the usual culprits behind readings that won't repeat.</p>
-            <div class="checklist" id="setup-checks">
-              <label class="check-item"><input type="checkbox" data-check><span class="check-box" aria-hidden="true"></span><span><b>Parking surface is level</b><small>A driveway with a slope will skew toe and caster.</small></span></label>
-              <label class="check-item"><input type="checkbox" data-check><span class="check-box" aria-hidden="true"></span><span><b>Phone is fully clicked into the arm</b><small>A loose phone moves between readings and ruins repeatability.</small></span></label>
-              <label class="check-item"><input type="checkbox" data-check><span class="check-box" aria-hidden="true"></span><span><b>Wheels are clean and free to turn</b><small>Brake dust and a stuck wheel throw off the sweep.</small></span></label>
-            </div>
-            <div class="setup-status" id="setup-status" role="status">Check all three to continue</div>
-          </div>
-
-          <!-- STEP 3: CALIBRATE -->
-          <div class="step-panel" data-panel="3">
-            <p class="eyebrow">STEP 4 · CALIBRATE</p>
-            <h2 class="panel-title">Zero the sensors.</h2>
-            <p class="panel-sub">Hold the phone steady while we take a baseline. Takes about two seconds.</p>
-            <div class="calibrate">
-              <div class="cal-dial" id="cal-dial"><span id="cal-value">—</span><small>DEGREES</small></div>
-              <div class="cal-side">
-                <div class="sensor-status" id="sensor-status"><span class="pulse"></span> Waiting to start</div>
-                <button class="btn primary" type="button" id="cal-btn">Start calibration</button>
-                <p class="fineprint">Keep the phone completely still. If it drifts, we'll ask you to try again — that's normal.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- STEP 4: MEASURE -->
-          <div class="step-panel" data-panel="4">
-            <p class="eyebrow">STEP 5 · MEASURE</p>
-            <h2 class="panel-title">Work around the car.</h2>
-            <p class="panel-sub" id="measure-hint">We'll start with front left. Follow the prompts — hold still until the reading settles, then lock it.</p>
-
-            <div class="corner-board" id="corner-board">
-              <div class="corner" data-corner="FL"><span class="corner-label">FL</span><span class="corner-value">—</span><span class="corner-tag">FRONT LEFT</span></div>
-              <div class="corner" data-corner="FR"><span class="corner-label">FR</span><span class="corner-value">—</span><span class="corner-tag">FRONT RIGHT</span></div>
-              <div class="corner" data-corner="RL"><span class="corner-label">RL</span><span class="corner-value">—</span><span class="corner-tag">REAR LEFT</span></div>
-              <div class="corner" data-corner="RR"><span class="corner-label">RR</span><span class="corner-value">—</span><span class="corner-tag">REAR RIGHT</span></div>
-            </div>
-
-            <div class="live-card">
-              <div class="live-head">
-                <span class="mono-label">NOW MEASURING</span>
-                <strong id="live-corner">FRONT LEFT</strong>
-                <span class="mode-tag" id="live-mode">CAMBER</span>
-              </div>
-              <div class="live-gauge"><div class="gauge-needle" id="gauge-needle"></div><div class="gauge-center"></div></div>
-              <div class="live-readout"><span id="live-angle">+0.00</span><small>°</small></div>
-              <div class="stability" id="stability"><span class="pulse"></span><span id="stability-text">Hold still — reading unsettled</span></div>
-              <button class="btn primary btn-wide" type="button" id="lock-btn" disabled>Lock this reading</button>
-              <button class="btn ghost btn-wide" type="button" id="retake-btn">Retake this corner</button>
-            </div>
-          </div>
-
-          <!-- STEP 5: RESULTS -->
-          <div class="step-panel" data-panel="5">
-            <p class="eyebrow">STEP 6 · RESULTS</p>
-            <h2 class="panel-title">Here's your alignment.</h2>
-            <p class="panel-sub" id="results-sub">Saved to this device. Compare it with your last session any time.</p>
-            <div class="results" id="results"></div>
-            <div class="disclaimer">A phone-based check is for comparison and tuning, not a substitute for a professional alignment rack. Always verify critical settings with a qualified shop.</div>
-          </div>
-
-          <!-- NAV -->
           <div class="wizard-nav">
-            <button class="btn ghost" type="button" id="back-btn" disabled>← Back</button>
-            <span class="nav-hint" id="nav-hint">Fill in the basics to continue</span>
+            <button class="btn ghost" type="button" id="back-btn">← Back</button>
+            <span class="nav-hint" id="nav-hint" aria-live="polite">Add the prerequisite to continue</span>
             <button class="btn primary" type="button" id="next-btn">Continue →</button>
           </div>
+          <p class="workspace-notice" id="workspace-notice" aria-live="polite"></p>
         </div>
       </div>
+
+      <p class="wizard-footnote">This is a product-concept prototype. Sensor-style values shown here are <b>SIMULATED</b>; tape-derived toe is an estimate, not a rack-certified alignment. Nothing in this workspace is factory-verified.</p>
     </div>
   </section>
 
   <!-- SESSIONS -->
   <section class="section" id="sessions">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">HISTORY</p>
-        <h2>Every setup, remembered.</h2>
-        <p>Before and after, side by side. Exported as a report you can actually send to a customer.</p>
+      <div class="section-head split-head">
+        <div>
+          <p class="eyebrow">HISTORY</p>
+          <h2>Every task, remembered.</h2>
+          <p>Finishing any gated wizard appends one session to this device-only ledger.</p>
+        </div>
+        <span class="session-count" id="session-count">0 SESSIONS</span>
       </div>
       <div class="session-table" id="session-table">
-        <div class="session-row"><span class="mono-label">SESSION</span><span class="mono-label">VEHICLE</span><span class="mono-label">DATE</span><span class="mono-label">STATUS</span></div>
-        <div class="session-row empty"><span colspan="4">No sessions yet — complete a measurement to see it here.</span></div>
+        <div class="session-row session-header">
+          <span>SESSION</span><span>TASK</span><span>VEHICLE</span><span>DATE</span><span>STATUS</span>
+        </div>
+        <div class="session-row empty"><span>No sessions yet — complete any wizard to see it here.</span></div>
       </div>
     </div>
   </section>
@@ -281,6 +277,35 @@
     <p class="footer-meta">Part of the Openbearing family · <span class="footer-meta--small">Tech, translated.</span></p>
   </div>
 </footer>
+
+<!-- Pre-filled values are seeded into the single JS state object on load. -->
+<form id="seed-form" hidden aria-hidden="true">
+  <input type="text" data-seed="vehicle.name" value="Weekend Miata">
+  <input type="text" data-seed="vehicle.year" value="1995">
+  <input type="text" data-seed="vehicle.model" value="Mazda Miata">
+  <input type="text" data-seed="vehicle.vin" value="">
+  <input type="text" data-seed="vehicle.preset" value="miata">
+  <input type="text" data-seed="vehicle.tireDiameter" value="25.0">
+  <input type="text" data-seed="vehicle.frontCamber" value="-0.5">
+  <input type="text" data-seed="vehicle.rearCamber" value="-1.0">
+  <input type="text" data-seed="vehicle.frontToe" value="0.0">
+  <input type="text" data-seed="vehicle.rearToe" value="0.1">
+  <input type="text" data-seed="vehicle.caster" value="3.0">
+  <input type="text" data-seed="vehicle.axle" value="independent">
+  <input type="text" data-seed="vehicle.trackFront" value="58.0">
+  <input type="text" data-seed="vehicle.trackRear" value="58.0">
+  <input type="text" data-seed="wizards.measure.wheel" value="16">
+  <input type="checkbox" data-seed="wizards.measure.modes.camber" data-seed-type="bool" checked>
+  <input type="checkbox" data-seed="wizards.measure.modes.toe" data-seed-type="bool">
+  <input type="checkbox" data-seed="wizards.measure.modes.caster" data-seed-type="bool">
+  <input type="checkbox" data-seed="wizards.measure.modes.thrust" data-seed-type="bool">
+  <input type="text" data-seed="wizards.toe.unit" value="in">
+  <input type="text" data-seed="wizards.toe.diameter.front" value="25.0">
+  <input type="text" data-seed="wizards.toe.diameter.rear" value="25.0">
+  <input type="text" data-seed="wizards.mount.wheel" value="16">
+  <input type="text" data-seed="wizards.yaw.surface" value="level">
+  <input type="text" data-seed="wizards.yaw.corner" value="FL">
+</form>
 
 <script src="assets/app.js"></script>
 </body>
