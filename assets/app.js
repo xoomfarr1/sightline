@@ -3,6 +3,50 @@
   "use strict";
 
   var CORNERS = ["FL", "FR", "RL", "RR"];
+
+  /* ---------- live sensor integration (DeviceOrientation) ---------- */
+
+  var sensor = {
+    active: false,
+    permissionRequested: false,
+    beta: 0,
+    gamma: 0,
+    alpha: 0,
+    zeroBeta: 0,
+    zeroGamma: 0
+  };
+
+  function requestSensorPermission() {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().then(function (response) {
+        if (response === "granted") {
+          sensor.permissionRequested = true;
+          window.addEventListener("deviceorientation", handleOrientation, true);
+        }
+      }).catch(function (err) {
+        console.warn("Sensor permission error:", err);
+      });
+    } else {
+      sensor.permissionRequested = true;
+      window.addEventListener("deviceorientation", handleOrientation, true);
+    }
+  }
+
+  function handleOrientation(e) {
+    if (e.beta !== null || e.gamma !== null) {
+      sensor.active = true;
+      sensor.beta = e.beta || 0;
+      sensor.gamma = e.gamma || 0;
+      sensor.alpha = e.alpha || 0;
+    }
+  }
+
+  initSensors();
+  function initSensors() {
+    if (typeof window === "undefined") return;
+    window.addEventListener("deviceorientation", handleOrientation, true);
+  }
+
   var CORNER_NAMES = { FL: "FRONT LEFT", FR: "FRONT RIGHT", RL: "REAR LEFT", RR: "REAR RIGHT" };
 
   var state = {
@@ -1264,12 +1308,19 @@
     clearTimer("measure");
     w.settled = false;
     w.live = null;
-    var target = round1(Math.random() * 1.6 - 0.9);
+    if (!sensor.active) {
+        w.live = null;
+        w.status = "SENSOR ERROR: PLEASE ALLOW SENSOR ACCESS";
+        render();
+        return;
+    }
+    var target = round1(sensor.beta - sensor.zeroBeta);
     var ticks = 0;
     var handle = setInterval(function () {
       ticks++;
       var settle = Math.min(1, ticks / 18);
-      var value = target + (Math.random() * 0.8 - 0.4) * (1 - settle);
+      var rawLive = round1(sensor.beta - sensor.zeroBeta);
+      var value = rawLive;
       w.live = round1(value);
       var readout = $("#live-angle");
       if (readout) readout.textContent = signed(w.live, 1);
@@ -1357,9 +1408,13 @@
     var w = state.wizards.calibrate;
     if (w.zero.locked || w.zero.settled || state.view.timers.calZero) return;
     clearTimer("calZero");
+    if (sensor.active) {
+      sensor.zeroBeta = sensor.beta;
+      sensor.zeroGamma = sensor.gamma;
+    }
     w.zero = freshTrial();
     w.zero.status = "SETTLING";
-    var target = round1(Math.random() * 0.4 - 0.2);
+    var target = sensor.active ? 0.0 : round1(Math.random() * 0.4 - 0.2);
     state.view.timers.calZero = setTimeout(function () {
       state.view.timers.calZero = null;
       w.zero.live = target;
