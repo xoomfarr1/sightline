@@ -1,23 +1,26 @@
 # Sightline — handoff notes
 
-**Status:** Approved working brand "Sightline". Live prototype published at
+**Status:** Approved working brand "Sightline". Live sensor build published at
 `https://xoomfarr1.github.io/sightline/` via GitHub Pages. Product-name approval
-is Zach's decision; **no trademark/domain clearance was performed**. Sensor-style
-readouts are SIMULATED. Nothing here is factory-verified or rack-certified.
+is Zach's decision; **no trademark/domain clearance was performed**. The live web
+build reads real phone `DeviceOrientation`/compass events and shows `NO SENSOR`
+when no fresh event has arrived; it does not invent readings. Caster, C300/Miata
+specs and fitted tire sizes remain **PROVISIONAL / ASSUMED / UNVALIDATED**. Nothing
+here is factory-verified or rack-certified.
 **Built:** 2026-11-27 by Aria, for Zach/Vesper review.
 **Deployment:** published at `https://xoomfarr1.github.io/sightline/` (GitHub Pages, public repo `xoomfarr1/sightline`). Zach's own Caddy host was not reachable from this sandbox at go-live time.
 
 ## What this is
 
-A phone wheel-alignment adapter concept (telescoping arms, fits 13"–24" wheels) paired with a guided measurement app. This prototype covers the **app GUI and the step-by-step wizard** — the research-backed core of the product. It is a front-end demo: the measurement readout is simulated, not reading real phone sensors.
+A phone wheel-alignment adapter concept (telescoping arms, fits 13"–24" wheels) paired with a guided measurement app. The live web build covers the **app GUI and step-by-step wizard**; camber and heading come from the phone's real sensors, and toe comes from tape-measured toe plates. Caster, C300/Miata specs, fitted tire sizes, and the mount's unvalidated flex behavior remain provisional or unvalidated.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | Hero, how-it-works, **six-task workspace**, session history, footer |
-| `assets/styles.css` | Sightline design language (acid / cyan / magenta / ink tokens — unchanged) |
-| `assets/app.js` | One state object, one `render()`; six gated wizards with settle/lock/retake/history |
+| `app.js` | One state object, one `render()`; six gated wizards with settle/lock/retake/history |
+| `styles.css` | Sightline design language (acid / cyan / magenta / ink tokens — unchanged) |
 | `assets/sightline-mark.svg` | Logo: segmented wheel + sight-line + telescoping ticks |
 | `assets/{wheel-camber,steer-sweep-caster,toe-plates,thrust-line}.svg` | Diagram graphics |
 | `assets/logo-candidates/` | Name-approved mark + favicon candidates (clearance still not run) |
@@ -40,7 +43,7 @@ Every step gates Continue on its prerequisite, supports back/forward, settle-the
 
 ## Tire-size assumption (Zach-directed)
 
-Every vehicle is assumed to have a factory tire size. It is prefilled from a labelled preset (Silverado 2500HD · ASSUMED 33.0 in, C300 · ASSUMED 26.0 in, Miata · ASSUMED 25.0 in), is user-overridable, and is always labelled **ASSUMED · NOT FACTORY-VERIFIED · NOT RACKED**.
+Every vehicle is assumed to have a factory tire size. It is prefilled from a labelled preset (Silverado 2500HD · ASSUMED 30.5 in, calculated from factory LT245/75R16 and still unconfirmed as fitted; C300 · ASSUMED 26.0 in; Miata · ASSUMED 25.0 in), is user-overridable, and is always labelled **ASSUMED · NOT FACTORY-VERIFIED · NOT RACKED**.
 
 ## Design language (inherited from Zach's brand, not invented)
 

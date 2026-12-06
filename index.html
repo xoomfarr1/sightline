@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sightline — Alignment, repeated</title>
-<meta name="description" content="Sightline prototype: five gated alignment tasks for one phone on a rigid wheel mount.">
+<meta name="description" content="Sightline live sensor build: six gated alignment tasks for one phone on a rigid wheel mount. No value is shown unless a live sensor produced it.">
 <link rel="icon" href="assets/sightline-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,36 +34,39 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">PROTOTYPE · ONE PHONE · RIGID WHEEL MOUNT</p>
+        <p class="eyebrow">LIVE · ONE PHONE · RIGID WHEEL MOUNT</p>
         <h1>Six jobs. One phone. <em>No invented certainty.</em></h1>
         <p class="lede">Sightline turns a phone-on-wheel rig into a repeatable driveway workflow: calibrate the phone, measure camber, calculate toe from plates, prove the mount, test yaw drift, and save provisional vehicle targets. Each task gates the next move until its evidence is actually there.</p>
+        <p class="hero-mapping">Phone back flat to the wheel plane, phone Y axis pointing up along the wheel radius. Camber is the phone's gamma tilt from the zero you lock. If no sensor events arrive, Sightline shows NO SENSOR CONNECTED and Lock stays disabled — it never invents a reading.</p>
         <div class="actions">
           <a class="btn primary" href="#tasks">Choose a task <span aria-hidden="true">→</span></a>
           <a class="btn ghost" href="#wizard" data-task="calibrate">Calibrate phone</a>
           <a class="btn ghost" href="#limits">Read the limits</a>
+          <button class="btn sensor-btn sensor-unknown" type="button" id="sensor-permission-btn" data-action="request-sensor">Enable motion sensors</button>
+          <span class="sensor-chip sensor-unknown" id="sensor-status-chip" role="status">SENSOR: UNKNOWN</span>
         </div>
-        <div class="hero-chips" aria-label="Prototype scope">
+        <div class="hero-chips" aria-label="Live build scope">
           <span class="chip acid">CAMBER · GRAVITY</span>
           <span class="chip cyan">CASTER · ±20° SWEEP</span>
           <span class="chip magenta">TOE · PLATES ONLY</span>
           <span class="chip acid">TIRE SIZE · ASSUMED, NOT VERIFIED</span>
           <span class="chip muted">TWO-PHONE SWAP · DORMANT FRAMEWORK</span>
         </div>
-        <p class="hero-note">Offline static prototype · No account · No upload · Every sensor-style readout is labelled <b>SIMULATED</b></p>
+        <p class="hero-note">Live sensor build · No account · No upload · No value is shown unless a live sensor produced it</p>
       </div>
 
-      <div class="hero-panel" aria-label="Example readout, simulated">
-        <div class="panel-bar"><span></span><span></span><b>DEMO READOUT · SIMULATED</b></div>
+      <div class="hero-panel" aria-label="Live sensor readout">
+        <div class="panel-bar"><span></span><span></span><b>LIVE READOUT</b></div>
         <div class="hero-figure">
           <img src="assets/wheel-camber.svg" alt="Diagram of a wheel tilted relative to a gravity plumb line">
-          <span class="sim-stamp">SIMULATED</span>
+          <span class="live-stamp">LIVE</span>
         </div>
         <div class="panel-body">
-          <div class="panel-line"><span>Front left camber</span><b class="ok">−0.8° <small>SIM</small></b></div>
-          <div class="panel-line"><span>Front right camber</span><b class="ok">−0.7° <small>SIM</small></b></div>
+          <div class="panel-line"><span>Front left camber</span><b class="muted" id="hero-fl-camber">— NO SENSOR</b></div>
+          <div class="panel-line"><span>Front right camber</span><b class="muted" id="hero-fr-camber">— NO SENSOR</b></div>
           <div class="panel-line"><span>Toe source</span><b class="acid">TOE PLATES</b></div>
-          <div class="panel-line"><span>Reading status</span><b class="acid">SETTLED · THEN LOCKED</b></div>
-          <p class="panel-caption">STABILIZATION WINDOW · HOLD STEADY · LOCK MANUALLY</p>
+          <div class="panel-line"><span>Reading status</span><b class="warn">NO SENSOR CONNECTED — enable motion sensors</b></div>
+          <p class="panel-caption">HOLD STEADY · LOCK MANUALLY ONCE A LIVE READING SETTLES</p>
         </div>
       </div>
     </div>
@@ -73,7 +76,7 @@
   <section class="fact-strip" id="limits" aria-labelledby="limits-title">
     <div class="wrap">
       <div class="fact-head">
-        <p class="eyebrow">WHAT THIS PROTOTYPE ACTUALLY CLAIMS</p>
+        <p class="eyebrow">WHAT THIS BUILD ACTUALLY CLAIMS</p>
         <h2 id="limits-title">The method is the feature.</h2>
       </div>
       <div class="fact-grid">
@@ -114,7 +117,7 @@
           <img src="assets/wheel-camber.svg" alt="">
           <div class="card-num">01</div>
           <h3>Plumb the wheel</h3>
-          <p>Fit the rigid arm, then let gravity define vertical. The reading settles before the lock button wakes up.</p>
+          <p>Fit the rigid arm, then let gravity define vertical. Phone back flat to the wheel plane, phone Y axis pointing up along the wheel radius. Camber is the phone's gamma tilt from the zero you lock. If no sensor events arrive, Sightline shows NO SENSOR CONNECTED and Lock stays disabled — it never invents a reading.</p>
         </article>
         <article class="card graphic-card">
           <img src="assets/steer-sweep-caster.svg" alt="">
@@ -187,7 +190,7 @@
           <span class="task-copy">
             <span class="mono-label">TASK 03 · BENCH CHECK</span>
             <strong>Mount fit + flex</strong>
-            <small>Five refits, flip orientation, flex check. Prototype thresholds only.</small>
+            <small>Five refits, flip orientation, flex check. Unvalidated thresholds only.</small>
           </span>
           <span class="task-status" data-task-state="mount">READY</span>
         </button>
@@ -235,7 +238,7 @@
           <div class="rail-foot">
             <div class="profile-chip"><span class="chip-dot"></span><span id="rail-vehicle">No vehicle set</span></div>
             <div class="profile-chip"><span class="chip-dot cyan"></span><span id="rail-wheel">Wheel —</span></div>
-            <div class="profile-chip"><span class="chip-dot magenta"></span><span id="rail-mode">SIMULATED where noted</span></div>
+            <div class="profile-chip"><span class="chip-dot magenta"></span><span id="rail-mode">LIVE where noted</span></div>
           </div>
         </aside>
 
@@ -244,6 +247,8 @@
             <span class="step-counter" id="step-counter">STEP 1 OF 6</span>
             <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="progress-fill"></i></div>
             <span class="topbar-tag">GATED</span>
+            <button class="btn small sensor-btn sensor-unknown" type="button" id="sensor-permission-btn-wizard" data-action="request-sensor">Enable motion sensors</button>
+            <span class="sensor-chip sensor-unknown" id="sensor-status-chip-wizard" role="status">SENSOR: UNKNOWN</span>
           </div>
 
           <div id="panel-stack" class="panel-stack"></div>
@@ -257,7 +262,7 @@
         </div>
       </div>
 
-      <p class="wizard-footnote">This is a product-concept prototype. Sensor-style values shown here are <b>SIMULATED</b>; tape-derived toe is an estimate, not a rack-certified alignment. Nothing in this workspace is factory-verified.</p>
+      <p class="wizard-footnote">Live sensor build. Values shown here are live sensor readings or UNKNOWN; tape-derived toe is an estimate, not a rack-certified alignment. Nothing in this workspace is factory-verified.</p>
     </div>
   </section>
 
@@ -291,7 +296,7 @@
   </div>
 </footer>
 
-<!-- Pre-filled values are seeded into the single JS state object on load. -->
+<!-- Seed values are user-entered / provisional starting points, not factory data. They are seeded into the single JS state object on load. -->
 <form id="seed-form" hidden aria-hidden="true">
   <input type="text" data-seed="vehicle.name" value="Weekend Miata">
   <input type="text" data-seed="vehicle.year" value="1995">
@@ -322,6 +327,16 @@
   <input type="text" data-seed="wizards.yaw.corner" value="FL">
 </form>
 
-<script src="assets/app.js"></script>
+<script src="app.js"></script>
+<script>
+// Fallback only: app.js owns data-action="request-sensor" and exposes
+// window.SightlineSensor. If app.js did not load, wire the button straight
+// to window.requestSensorPermission when it exists.
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-action="request-sensor"]') : null;
+  if (!t || window.SightlineSensor) return;
+  if (typeof window.requestSensorPermission === 'function') window.requestSensorPermission();
+});
+</script>
 </body>
 </html>
