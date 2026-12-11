@@ -2,341 +2,173 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sightline — Alignment, repeated</title>
-<meta name="description" content="Sightline live sensor build: six gated alignment tasks for one phone on a rigid wheel mount. No value is shown unless a live sensor produced it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SightLine">
+<!-- H4 (audit 2026-12-08): CSP as a meta tag — static files served by
+     Caddy, whose config was not audited. Tight: only local files are
+     loaded; this page makes no fetches and loads no third-party script,
+     so no 'unsafe-inline' is needed (the old inline fallback script now
+     lives in fallback.js). frame-ancestors / X-Frame-Options cannot be
+     set from a meta tag — they still need Caddy-level headers (follow-up). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SightLine — Alignment tool</title>
+<meta name="description" content="SightLine alignment tool: live camber from the phone sensor, toe from plates, 30 s drift decision. No value is shown unless a live sensor produced it.">
 <link rel="icon" href="assets/sightline-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/sightline-mark.svg">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Skip to job</a>
 
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="#main" aria-label="Sightline home">
-      <img class="mark" src="assets/sightline-mark.svg" alt="">
-      <span class="brand-text"><strong>SIGHTLINE</strong><small>ALIGNMENT, REPEATED</small></span>
-    </a>
-    <nav class="nav" aria-label="Main">
-      <a href="#tasks">Task hub</a>
-      <a class="nav-cal" href="#wizard" data-task="calibrate">Calibrate</a>
-      <a href="#how">Method</a>
-      <a href="#limits">Limits</a>
-      <a href="#sessions">Sessions</a>
-      <a class="nav-cta" href="#wizard">Open workspace</a>
-    </nav>
+<!-- Persistent top status bar. Always visible: sensor state, vehicle,
+     tire size, current job. The app.js paint functions fill the
+     #rail-* slots below; the ids must stay exactly as named. -->
+<header class="topbar">
+  <div class="topbar-row">
+    <span class="brand"><img class="mark" src="assets/sightline-mark.svg" alt=""><strong><i>Sight</i>Line</strong></span>
+    <span class="sensor-chip sensor-unknown" id="sensor-status-chip" role="status">SENSOR: UNKNOWN</span>
+    <button class="btn sensor-btn sensor-unknown" type="button" id="sensor-permission-btn" data-action="request-sensor"><span class="btn-full">Enable motion sensors</span><span class="btn-short">Enable sensors</span></button>
+  </div>
+  <div class="topbar-row topbar-meta">
+    <span class="top-vehicle" id="rail-vehicle">No vehicle set</span>
+    <span class="top-tire" id="top-tire">TIRE —</span>
+    <span class="top-job" id="rail-wheel">Wheel —</span>
+    <button class="top-vehicle-btn" type="button" data-task="spec">Vehicle</button>
   </div>
 </header>
 
-<main id="main">
+<main id="main" class="tool">
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">LIVE · ONE PHONE · RIGID WHEEL MOUNT</p>
-        <h1>Six jobs. One phone. <em>No invented certainty.</em></h1>
-        <p class="lede">Sightline turns a phone-on-wheel rig into a repeatable driveway workflow: calibrate the phone, measure camber, calculate toe from plates, prove the mount, test yaw drift, and save provisional vehicle targets. Each task gates the next move until its evidence is actually there.</p>
-        <p class="hero-mapping">Phone back flat to the wheel plane, phone Y axis pointing up along the wheel radius. Camber is the phone's gamma tilt from the zero you lock. If no sensor events arrive, Sightline shows NO SENSOR CONNECTED and Lock stays disabled — it never invents a reading.</p>
-        <div class="actions">
-          <a class="btn primary" href="#tasks">Choose a task <span aria-hidden="true">→</span></a>
-          <a class="btn ghost" href="#wizard" data-task="calibrate">Calibrate phone</a>
-          <a class="btn ghost" href="#limits">Read the limits</a>
-          <button class="btn sensor-btn sensor-unknown" type="button" id="sensor-permission-btn" data-action="request-sensor">Enable motion sensors</button>
-          <span class="sensor-chip sensor-unknown" id="sensor-status-chip" role="status">SENSOR: UNKNOWN</span>
-        </div>
-        <div class="hero-chips" aria-label="Live build scope">
-          <span class="chip acid">CAMBER · GRAVITY</span>
-          <span class="chip cyan">CASTER · ±20° SWEEP</span>
-          <span class="chip magenta">TOE · PLATES ONLY</span>
-          <span class="chip acid">TIRE SIZE · ASSUMED, NOT VERIFIED</span>
-          <span class="chip muted">TWO-PHONE SWAP · DORMANT FRAMEWORK</span>
-        </div>
-        <p class="hero-note">Live sensor build · No account · No upload · No value is shown unless a live sensor produced it</p>
-      </div>
-
-      <div class="hero-panel" aria-label="Live sensor readout">
-        <div class="panel-bar"><span></span><span></span><b>LIVE READOUT</b></div>
-        <div class="hero-figure">
-          <img src="assets/wheel-camber.svg" alt="Diagram of a wheel tilted relative to a gravity plumb line">
-          <span class="live-stamp">LIVE</span>
-        </div>
-        <div class="panel-body">
-          <div class="panel-line"><span>Front left camber</span><b class="muted" id="hero-fl-camber">— NO SENSOR</b></div>
-          <div class="panel-line"><span>Front right camber</span><b class="muted" id="hero-fr-camber">— NO SENSOR</b></div>
-          <div class="panel-line"><span>Toe source</span><b class="acid">TOE PLATES</b></div>
-          <div class="panel-line"><span>Reading status</span><b class="warn">NO SENSOR CONNECTED — enable motion sensors</b></div>
-          <p class="panel-caption">HOLD STEADY · LOCK MANUALLY ONCE A LIVE READING SETTLES</p>
-        </div>
-      </div>
+  <!-- Live reading. This is the tool's face: the current camber from
+       the live sensor, or NO SENSOR. Nothing here is a stored value —
+       #tool-camber is repainted from getCamberDeg() every 200 ms by
+       the readout poller in app.js, and shows a dash when the sensor
+       has not delivered a recent event. The two locked-corner lines
+       below it are the same #hero-fl-camber / #hero-fr-camber slots
+       the live build used; they show a locked corner or NO SENSOR. -->
+  <section class="readout" aria-label="Live camber reading">
+    <div class="readout-label"><span>LIVE CAMBER</span><span id="tool-state" class="readout-state">NO SENSOR</span></div>
+    <div class="readout-value"><span id="tool-camber">—</span></div>
+    <div class="readout-target" id="tool-target">TARGET — · PROVISIONAL</div>
+    <div class="readout-corners">
+      <span>FL <b id="hero-fl-camber">— NO SENSOR</b></span>
+      <span>FR <b id="hero-fr-camber">— NO SENSOR</b></span>
     </div>
+    <p class="readout-map">Phone back flat to the wheel plane, Y axis up along the wheel radius. Camber is the gamma tilt from the locked zero.</p>
   </section>
 
-  <!-- HONESTY STRIP -->
-  <section class="fact-strip" id="limits" aria-labelledby="limits-title">
-    <div class="wrap">
-      <div class="fact-head">
-        <p class="eyebrow">WHAT THIS BUILD ACTUALLY CLAIMS</p>
-        <h2 id="limits-title">The method is the feature.</h2>
+  <!-- One job at a time. The wizard shell below is the same gated
+       workspace the live build had — same ids, same steps, same
+       gating — only the surrounding page is gone. -->
+  <section class="job" id="wizard" aria-label="Current job">
+    <div class="job-head">
+      <div>
+        <h1 id="workspace-title">Measure · guided workspace</h1>
+        <p id="workspace-sub">Continue unlocks only when the current step's evidence is present.</p>
       </div>
-      <div class="fact-grid">
-        <article class="fact">
-          <span class="fact-index">01</span>
-          <h3>Camber comes from gravity</h3>
-          <p>The phone's gravity vector supplies the plumb reference. No rack, no calibration to factory geometry, no hidden correction.</p>
-        </article>
-        <article class="fact">
-          <span class="fact-index">02</span>
-          <h3>Caster is an approximation</h3>
-          <p>A ±20° steer sweep observes camber change. It is labelled <b>APPROX · UNVALIDATED</b> everywhere it appears.</p>
-        </article>
-        <article class="fact">
-          <span class="fact-index">03</span>
-          <h3>Toe comes from plates</h3>
-          <p>Sightline does <b>not</b> infer toe from sequential yaw. Tape distances and an ASSUMED factory tire diameter (overridable) feed the toe calculator.</p>
-        </article>
-        <article class="fact">
-          <span class="fact-index">04</span>
-          <h3>Specs stay provisional</h3>
-          <p>Silverado 2500HD and C300 entries are aftermarket-style targets, not factory-verified data. Tire diameter starts as an ASSUMED factory value and is user-overridable.</p>
-        </article>
+      <span class="task-badge" id="task-badge">TASK 01 · MEASURE</span>
+    </div>
+
+    <div class="step-rail" aria-label="Progress">
+      <div class="step-rail-top">
+        <span id="rail-task-name">Measure</span>
+        <span class="step-counter" id="step-counter">STEP 1 OF 6</span>
+      </div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="progress-fill"></i></div>
+      <ol class="steps" id="step-list"></ol>
+      <div class="rail-meta"><span id="rail-mode">LIVE where noted</span></div>
+    </div>
+
+    <div class="wizard" id="app">
+      <div class="wizard-body">
+        <div id="panel-stack" class="panel-stack"></div>
+        <div class="wizard-nav">
+          <button class="btn ghost" type="button" id="back-btn">← Back</button>
+          <button class="btn primary" type="button" id="next-btn">Continue →</button>
+        </div>
+        <p class="nav-hint" id="nav-hint" aria-live="polite">Add the prerequisite to continue</p>
+        <p class="workspace-notice" id="workspace-notice" aria-live="polite"></p>
       </div>
     </div>
+    <p class="job-footnote">Live sensor readings or UNKNOWN; tape-derived toe is an estimate, not a rack-certified alignment. Nothing here is factory-verified.</p>
   </section>
 
-  <!-- HOW IT WORKS -->
-  <section class="section" id="how">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">METHOD</p>
-        <h2>Repeatable beats clever.</h2>
-        <p>Every workspace follows the same shape: prepare, settle, lock, review, save. You can always go back — but you cannot skip evidence.</p>
-      </div>
-      <div class="cards how-cards">
-        <article class="card graphic-card">
-          <img src="assets/wheel-camber.svg" alt="">
-          <div class="card-num">01</div>
-          <h3>Plumb the wheel</h3>
-          <p>Fit the rigid arm, then let gravity define vertical. Phone back flat to the wheel plane, phone Y axis pointing up along the wheel radius. Camber is the phone's gamma tilt from the zero you lock. If no sensor events arrive, Sightline shows NO SENSOR CONNECTED and Lock stays disabled — it never invents a reading.</p>
-        </article>
-        <article class="card graphic-card">
-          <img src="assets/steer-sweep-caster.svg" alt="">
-          <div class="card-num">02</div>
-          <h3>Sweep the steer</h3>
-          <p>Roll through ±20° to observe camber change. Treat the caster estimate as a direction check, not a certified number.</p>
-        </article>
-        <article class="card graphic-card">
-          <img src="assets/toe-plates.svg" alt="">
-          <div class="card-num">03</div>
-          <h3>Tape the plates</h3>
-          <p>Front and rear tape distances make a geometry estimate. The formula note tells you exactly what it ignores.</p>
-        </article>
-        <article class="card graphic-card">
-          <img src="assets/thrust-line.svg" alt="">
-          <div class="card-num">04</div>
-          <h3>Check the reference</h3>
-          <p>Solid-axle and independent layouts are labelled separately. Thrust is never presented as a factory alignment.</p>
-        </article>
-      </div>
+  <!-- Session history, local only. Same ids the live build used;
+       saveSession() scrolls here after a save. -->
+  <section class="history" id="sessions" aria-label="Session history">
+    <div class="history-head">
+      <h2>History</h2>
+      <span class="session-count" id="session-count">0 SESSIONS</span>
     </div>
-  </section>
-
-  <!-- TASK HUB -->
-  <section class="section task-section" id="tasks">
-    <div class="wrap">
-      <div class="section-head split-head">
-        <div>
-          <p class="eyebrow">TASK HUB</p>
-          <h2>Pick the job. We'll gate the rest.</h2>
-          <p>Choose a bench. The workspace keeps its own progress, results, and history entry.</p>
-        </div>
-        <div class="hub-key" aria-label="Workspace key">
-          <span><i class="key-dot done"></i> DONE</span>
-          <span><i class="key-dot active"></i> ACTIVE</span>
-          <span><i class="key-dot locked"></i> LOCKED</span>
-        </div>
+    <div class="session-table" id="session-table">
+      <div class="session-row session-header">
+        <span>SESSION</span><span>TASK</span><span>VEHICLE</span><span>DATE</span><span>STATUS</span>
       </div>
-
-      <div class="task-grid" id="task-grid">
-        <button class="task-card" type="button" data-task="calibrate">
-          <span class="task-icon"><img src="assets/sightline-mark.svg" alt=""></span>
-          <span class="task-copy">
-            <span class="mono-label">TASK 00 · CALIBRATE</span>
-            <strong>Calibrate phone</strong>
-            <small>Single-phone zero, settle, 30 s drift, go/no-go. Two-device mode dormant.</small>
-          </span>
-          <span class="task-status" data-task-state="calibrate">READY</span>
-        </button>
-        <button class="task-card" type="button" data-task="measure">
-          <span class="task-icon"><img src="assets/wheel-camber.svg" alt=""></span>
-          <span class="task-copy">
-            <span class="mono-label">TASK 01 · RIGID MOUNT</span>
-            <strong>Measure</strong>
-            <small>Four corners, settle-then-lock camber. Existing flow, still working.</small>
-          </span>
-          <span class="task-status" data-task-state="measure">READY</span>
-        </button>
-        <button class="task-card" type="button" data-task="toe">
-          <span class="task-icon"><img src="assets/toe-plates.svg" alt=""></span>
-          <span class="task-copy">
-            <span class="mono-label">TASK 02 · TAPE GEOMETRY</span>
-            <strong>Toe plates</strong>
-            <small>Front/rear tapes + ASSUMED tire size → per-wheel and total toe.</small>
-          </span>
-          <span class="task-status" data-task-state="toe">READY</span>
-        </button>
-        <button class="task-card" type="button" data-task="mount">
-          <span class="task-icon"><img src="assets/sightline-mark.svg" alt=""></span>
-          <span class="task-copy">
-            <span class="mono-label">TASK 03 · BENCH CHECK</span>
-            <strong>Mount fit + flex</strong>
-            <small>Five refits, flip orientation, flex check. Unvalidated thresholds only.</small>
-          </span>
-          <span class="task-status" data-task-state="mount">READY</span>
-        </button>
-        <button class="task-card" type="button" data-task="yaw">
-          <span class="task-icon"><img src="assets/thrust-line.svg" alt=""></span>
-          <span class="task-copy">
-            <span class="mono-label">TASK 04 · DECISION TEST</span>
-            <strong>Yaw decision</strong>
-            <small>30 s drift, cross-corner re-mount, go/no-go data sheet.</small>
-          </span>
-          <span class="task-status" data-task-state="yaw">READY</span>
-        </button>
-        <button class="task-card" type="button" data-task="spec">
-          <span class="task-icon"><img src="assets/steer-sweep-caster.svg" alt=""></span>
-          <span class="task-copy">
-            <span class="mono-label">TASK 05 · PROFILE</span>
-            <strong>Vehicle / spec</strong>
-            <small>Provisional targets, ASSUMED tire size, no factory claim.</small>
-          </span>
-          <span class="task-status" data-task-state="spec">READY</span>
-        </button>
-      </div>
+      <div class="session-row empty"><span>No sessions yet — complete any job to see it here.</span></div>
     </div>
-  </section>
-
-  <!-- WORKSPACE -->
-  <section class="section wizard-section" id="wizard">
-    <div class="wrap">
-      <div class="section-head split-head">
-        <div>
-          <p class="eyebrow">GUIDED WORKSPACE</p>
-          <h2 id="workspace-title">Measure · guided workspace</h2>
-          <p id="workspace-sub">Continue unlocks only when the current step's evidence is present.</p>
-        </div>
-        <span class="task-badge" id="task-badge">TASK 01 · MEASURE</span>
-      </div>
-
-      <div class="wizard" id="app">
-        <aside class="wizard-rail" aria-label="Progress">
-          <div class="rail-task">
-            <span class="mono-label">ACTIVE TASK</span>
-            <strong id="rail-task-name">Measure</strong>
-          </div>
-          <ol class="steps" id="step-list"></ol>
-          <div class="rail-foot">
-            <div class="profile-chip"><span class="chip-dot"></span><span id="rail-vehicle">No vehicle set</span></div>
-            <div class="profile-chip"><span class="chip-dot cyan"></span><span id="rail-wheel">Wheel —</span></div>
-            <div class="profile-chip"><span class="chip-dot magenta"></span><span id="rail-mode">LIVE where noted</span></div>
-          </div>
-        </aside>
-
-        <div class="wizard-body">
-          <div class="wizard-topbar">
-            <span class="step-counter" id="step-counter">STEP 1 OF 6</span>
-            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="progress-fill"></i></div>
-            <span class="topbar-tag">GATED</span>
-            <button class="btn small sensor-btn sensor-unknown" type="button" id="sensor-permission-btn-wizard" data-action="request-sensor">Enable motion sensors</button>
-            <span class="sensor-chip sensor-unknown" id="sensor-status-chip-wizard" role="status">SENSOR: UNKNOWN</span>
-          </div>
-
-          <div id="panel-stack" class="panel-stack"></div>
-
-          <div class="wizard-nav">
-            <button class="btn ghost" type="button" id="back-btn">← Back</button>
-            <span class="nav-hint" id="nav-hint" aria-live="polite">Add the prerequisite to continue</span>
-            <button class="btn primary" type="button" id="next-btn">Continue →</button>
-          </div>
-          <p class="workspace-notice" id="workspace-notice" aria-live="polite"></p>
-        </div>
-      </div>
-
-      <p class="wizard-footnote">Live sensor build. Values shown here are live sensor readings or UNKNOWN; tape-derived toe is an estimate, not a rack-certified alignment. Nothing in this workspace is factory-verified.</p>
-    </div>
-  </section>
-
-  <!-- SESSIONS -->
-  <section class="section" id="sessions">
-    <div class="wrap">
-      <div class="section-head split-head">
-        <div>
-          <p class="eyebrow">HISTORY</p>
-          <h2>Every task, remembered.</h2>
-          <p>Finishing any gated wizard appends one session to this device-only ledger.</p>
-        </div>
-        <span class="session-count" id="session-count">0 SESSIONS</span>
-      </div>
-      <div class="session-table" id="session-table">
-        <div class="session-row session-header">
-          <span>SESSION</span><span>TASK</span><span>VEHICLE</span><span>DATE</span><span>STATUS</span>
-        </div>
-        <div class="session-row empty"><span>No sessions yet — complete any wizard to see it here.</span></div>
-      </div>
-    </div>
+    <p class="history-note">Stored on this device only. No account, no upload.</p>
   </section>
 </main>
 
 <footer class="footer">
-  <div class="wrap footer-inner">
-    <div class="footer-brand"><img src="assets/sightline-mark.svg" alt="" width="34" height="34"><span>Sightline</span></div>
-    <p class="footer-tagline">Line it up. Read it true.</p>
-    <p class="footer-meta">Part of the Openbearing family · <span class="footer-meta--small">Tech, translated.</span></p>
-    <p class="footer-meta--small"><a href="privacy-policy.html" style="color:var(--muted)">Privacy</a> · <a href="support.html" style="color:var(--muted)">Support</a></p>
-  </div>
+  <span><i>Sight</i>Line</span>
+  <span class="footer-links"><a href="privacy-policy.html">Privacy</a> · <a href="support.html">Support</a></span>
 </footer>
 
-<!-- Seed values are user-entered / provisional starting points, not factory data. They are seeded into the single JS state object on load. -->
+<!-- Bottom thumb nav: one job at a time, five tabs. Each button is a
+     data-task switch — the same delegated click handler the live
+     build used. The status dot in each tab is the task's
+     data-task-state badge, painted by paintHub(). The Vehicle / spec
+     job is not a tab; it is the Vehicle button in the top bar. -->
+<nav class="bottom-nav" aria-label="Jobs">
+  <button class="tab-btn" type="button" data-task="calibrate"><span class="tab-dot" data-task-state="calibrate"></span><span class="tab-label">Calibrate</span></button>
+  <button class="tab-btn active" type="button" data-task="measure"><span class="tab-dot" data-task-state="measure"></span><span class="tab-label">Measure</span></button>
+  <button class="tab-btn" type="button" data-task="toe"><span class="tab-dot" data-task-state="toe"></span><span class="tab-label">Toe</span></button>
+  <button class="tab-btn" type="button" data-task="mount"><span class="tab-dot" data-task-state="mount"></span><span class="tab-label">Mount</span></button>
+  <button class="tab-btn" type="button" data-task="yaw"><span class="tab-dot" data-task-state="yaw"></span><span class="tab-label">Yaw</span></button>
+</nav>
+
+<!-- Seed values are user-entered / provisional starting points, not factory data.
+     Default is the 2003 Silverado 2500HD 4x4 — the first vehicle for this
+     app — with the assumed 30.5 in tire from factory LT245/75R16
+     (actual fitted size unconfirmed). They are seeded into the single
+     JS state object on load. -->
 <form id="seed-form" hidden aria-hidden="true">
-  <input type="text" data-seed="vehicle.name" value="Weekend Miata">
-  <input type="text" data-seed="vehicle.year" value="1995">
-  <input type="text" data-seed="vehicle.model" value="Mazda Miata">
+  <input type="text" data-seed="vehicle.name" value="Silverado 2500HD">
+  <input type="text" data-seed="vehicle.year" value="2003">
+  <input type="text" data-seed="vehicle.model" value="Chevrolet Silverado 2500HD">
   <input type="text" data-seed="vehicle.vin" value="">
-  <input type="text" data-seed="vehicle.preset" value="miata">
-  <input type="text" data-seed="vehicle.assumedPreset" value="miata">
-  <input type="text" data-seed="vehicle.assumedTireSize" value="25.0">
-  <input type="text" data-seed="vehicle.tireDiameter" value="25.0">
-  <input type="text" data-seed="vehicle.frontCamber" value="-0.5">
-  <input type="text" data-seed="vehicle.rearCamber" value="-1.0">
+  <input type="text" data-seed="vehicle.preset" value="silverado">
+  <input type="text" data-seed="vehicle.assumedPreset" value="silverado">
+  <input type="text" data-seed="vehicle.assumedTireSize" value="30.5">
+  <input type="text" data-seed="vehicle.tireDiameter" value="30.5">
+  <input type="text" data-seed="vehicle.frontCamber" value="0.0">
+  <input type="text" data-seed="vehicle.rearCamber" value="0.0">
   <input type="text" data-seed="vehicle.frontToe" value="0.0">
-  <input type="text" data-seed="vehicle.rearToe" value="0.1">
-  <input type="text" data-seed="vehicle.caster" value="3.0">
-  <input type="text" data-seed="vehicle.axle" value="independent">
-  <input type="text" data-seed="vehicle.trackFront" value="58.0">
-  <input type="text" data-seed="vehicle.trackRear" value="58.0">
+  <input type="text" data-seed="vehicle.rearToe" value="0.0">
+  <input type="text" data-seed="vehicle.caster" value="3.5">
+  <input type="text" data-seed="vehicle.axle" value="solid">
+  <input type="text" data-seed="vehicle.trackFront" value="69.0">
+  <input type="text" data-seed="vehicle.trackRear" value="68.0">
   <input type="text" data-seed="wizards.measure.wheel" value="16">
   <input type="checkbox" data-seed="wizards.measure.modes.camber" data-seed-type="bool" checked>
   <input type="checkbox" data-seed="wizards.measure.modes.toe" data-seed-type="bool">
   <input type="checkbox" data-seed="wizards.measure.modes.caster" data-seed-type="bool">
   <input type="checkbox" data-seed="wizards.measure.modes.thrust" data-seed-type="bool">
   <input type="text" data-seed="wizards.toe.unit" value="in">
-  <input type="text" data-seed="wizards.toe.diameter.front" value="25.0">
-  <input type="text" data-seed="wizards.toe.diameter.rear" value="25.0">
+  <input type="text" data-seed="wizards.toe.diameter.front" value="30.5">
+  <input type="text" data-seed="wizards.toe.diameter.rear" value="30.5">
   <input type="text" data-seed="wizards.mount.wheel" value="16">
   <input type="text" data-seed="wizards.yaw.surface" value="level">
   <input type="text" data-seed="wizards.yaw.corner" value="FL">
 </form>
 
 <script src="app.js"></script>
-<script>
-// Fallback only: app.js owns data-action="request-sensor" and exposes
-// window.SightlineSensor. If app.js did not load, wire the button straight
-// to window.requestSensorPermission when it exists.
-document.addEventListener('click', function (e) {
-  var t = e.target && e.target.closest ? e.target.closest('[data-action="request-sensor"]') : null;
-  if (!t || window.SightlineSensor) return;
-  if (typeof window.requestSensorPermission === 'function') window.requestSensorPermission();
-});
-</script>
+<script src="fallback.js"></script>
 </body>
 </html>

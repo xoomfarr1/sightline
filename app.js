@@ -1,10 +1,20 @@
-/* Sightline — six gated task wizards. One state object, one render() entry point.
+/* SightLine — phone-first instrument UI. One state object, one render() entry point.
  *
- * LIVE TAKEOVER BUILD, 2026-12-05. This is the live version, not Aria's
- * original prototype. What was taken out: every simulated reading — the
- * random-number fake readings and the fast (x10) clock are gone. Nothing in here
- * invents a number any more. If there is no sensor event, the screen says
- * so and the Lock button stays off.
+ * TOOL UI BUILD, 2026-12-06. Same live sensor build as the 2026-12-05
+ * takeover (see ../sightline-takeover/live/HANDOFF.md), re-skinned as
+ * a garage instrument: no hero, no landing copy, a live reading on
+ * top, one gated job at a time, five thumb tabs at the bottom.
+ * The wizard logic, gating, sensor core, settle rule, drift test,
+ * toe math and export are unchanged — only the shell around them
+ * moved. The one new behaviour is the readout poller at the bottom
+ * of this file: it repaints the big live camber number from
+ * getCamberDeg() every 200 ms and writes nothing to state.
+ *
+ * What was taken out (live build, 2026-12-05): every simulated
+ * reading — the random-number fake readings and the fast (x10)
+ * clock are gone. Nothing in here invents a number any more. If
+ * there is no sensor event, the screen says so and the Lock button
+ * stays off.
  *
  * What is live now: camber comes from the phone's real gravity sensor
  * (DeviceOrientation), heading comes from the real compass, and the 30 s
@@ -26,15 +36,16 @@
  * - The Green/Yellow/Red limits (0.10 / 0.30 degrees) are working
  *   guesses, not validated tolerances and not a rack calibration.
  *
- * Deployment: Aria owns it, in /root/sightline/. Do not deploy from here.
- * This file is the live build for her to put up. */
+ * Deployment: NOT deployed. This folder is the redesign only, for
+ * Zach to try before anything goes to zacharymonroe.com/sightline/.
+ * Do not deploy from here. */
 (function () {
   "use strict";
 
   var CORNERS = ["FL", "FR", "RL", "RR"];
 
   /* ---------- live sensor integration (DeviceOrientation) ----------
-     LIVE BUILD 2026-12-05 (Sightline takeover): all simulated timers
+     LIVE BUILD 2026-12-05 (SightLine takeover): all simulated timers
      were removed; see HANDOFF.md. Nothing below fakes a reading.
      Camber mapping, stated explicitly:
        Phone back flat to the wheel plane, phone Y axis pointing UP along the
@@ -86,9 +97,10 @@
   }
 
   // Paints the SENSOR chip and the enable button everywhere they
-  // appear, plus the two hero camber slots on the home screen. The hero
-  // slots show a locked corner value with LIVE, or "— NO SENSOR" — they
-  // never show a live number for a corner that has not been locked.
+  // appear, plus the two locked-corner slots in the live readout
+  // strip. The corner slots show a locked corner value with LIVE, or
+  // "— NO SENSOR" — they never show a live number for a corner that
+  // has not been locked.
   function updateSensorUI() {
     var label = "SENSOR: " + String(sensor.permission || "unknown").toUpperCase();
     if (sensor.permission === "granted" && !sensor.active) label = "SENSOR: GRANTED · WAITING FOR EVENTS";
@@ -99,7 +111,15 @@
     });
     $$(".sensor-btn").forEach(function (el) {
       el.className = "sensor-btn btn ghost sensor-" + (sensor.permission === "granted" ? "granted" : sensor.permission);
-      el.textContent = sensor.permission === "granted" ? "Motion sensors enabled" : "Enable motion sensors";
+      // Keep the full/short label spans (narrow phones show the short
+      // one via CSS) — do not wipe them with a plain textContent set.
+      var full = el.querySelector(".btn-full"), short = el.querySelector(".btn-short");
+      if (full && short) {
+        full.textContent = sensor.permission === "granted" ? "Motion sensors enabled" : "Enable motion sensors";
+        short.textContent = sensor.permission === "granted" ? "Sensors enabled" : "Enable sensors";
+      } else {
+        el.textContent = sensor.permission === "granted" ? "Motion sensors enabled" : "Enable motion sensors";
+      }
     });
     var fl = document.getElementById("hero-fl-camber");
     var fr = document.getElementById("hero-fr-camber");
@@ -229,17 +249,17 @@
         steps: ["Tire data", "Front tapes", "Rear tapes", "Results"]
       },
       mount: {
-        name: "Mount fit + flex", badge: "TASK 03 · BENCH CHECK",
+        name: "Mount fit + flex", badge: "TASK 03 · MOUNT FIT + FLEX",
         sub: "Five refits, a flip, and a flex check with prototype thresholds.",
         steps: ["Fit arm", "Five refit", "Flip test", "Flex test", "Results"]
       },
       yaw: {
-        name: "Yaw decision", badge: "TASK 04 · DECISION TEST",
+        name: "Yaw decision", badge: "TASK 04 · YAW DECISION",
         sub: "30 s drift plus a cross-corner re-mount, then an explicit go/no-go.",
         steps: ["Plan", "30 s drift", "Re-mount", "Decision", "Results"]
       },
       spec: {
-        name: "Vehicle / spec", badge: "TASK 05 · PROFILE",
+        name: "Vehicle / spec", badge: "TASK 05 · VEHICLE / SPEC",
         sub: "Provisional targets only. No factory geometry is claimed.",
         steps: ["Identity", "Targets", "Axle layout", "Results"]
       }
@@ -658,7 +678,7 @@
       calibrate: [
         calW.surface.flat && calW.surface.level && calW.surface.nonmetal ? "Surface confirmed" : "Confirm flat, level, non-metallic surface",
         calW.seating.flatBack && calW.seating.bumpSeated && calW.seating.noMagnets ? "Phone seating confirmed" : "Confirm phone back, camera bump, and no magnets",
-        calW.zero.locked ? "Zero/sync locked" : "Settle and lock the zeroed yaw reading",
+        calW.zero.locked ? "Zero/sync locked" : "Settle and lock the zero reading",
         calW.driftDone ? "30 live seconds captured" : "Run the 30 s drift sample",
         calW.decisionAccepted ? "Decision acknowledged" : "Acknowledge the go/no-go call",
         "Review the calibration data sheet, then save"
@@ -762,7 +782,7 @@
     return [
       panel(0,
         head(0, "calibrate", "Set the reference surface.", "Single-phone mode only. Put the phone and rigid mount on a flat, level, non-metallic surface before you zero anything.", [{ cls: "live", text: "SINGLE PHONE" }, { cls: "estimate", text: "ONE COLOR · SIMPLE" }]) +
-        graphic("sightline-mark.svg", "Sightline calibration reference") +
+        graphic("sightline-mark.svg", "SightLine calibration reference") +
         '<div class="checklist">' +
         checkRow("cal-surface-flat", "Surface is flat", "No crown, cracks, or soft rubber mat.") +
         checkRow("cal-surface-level", "Surface is level", "Use a bubble level or the phone level tool.") +
@@ -774,7 +794,7 @@
         head(1, "calibrate", "Seat the phone back.", "Phone back flat to the reference surface, camera bump fully seated, no magnets touching the phone or mount.", [{ cls: "estimate", text: "ONE COLOR · SIMPLE" }]) +
         '<div class="split-layout">' + graphic("wheel-camber.svg", "Flat phone reference diagram") +
         '<div class="stack"><div class="checklist">' +
-        checkRow("cal-seat-flatBack", "Phone back is flat", "Glass back against the reference face — no Case lift.") +
+        checkRow("cal-seat-flatBack", "Phone back is flat", "Glass back against the reference face — no case lift.") +
         checkRow("cal-seat-bumpSeated", "Camera bump is seated", "The bump sits in its relief, not rocking the phone.") +
         checkRow("cal-seat-nomagnets", "No magnets present", "Magnets distort the compass and yaw reference.") +
         '</div><div class="note"><b>Use one color.</b> Mark only the reference edge in acid green; ignore extra scales or markings.</div></div></div>'
@@ -785,13 +805,13 @@
         '<div class="trial-value" id="cal-zero-value">—</div>' +
         '<div class="inline-actions"><button class="btn primary" type="button" data-action="cal-zero">Start settle</button>' +
         '<button class="btn ghost" type="button" data-action="cal-zero-retake">Retake zero</button></div></div>' +
-        '<div class="note"><b>Settle then lock.</b> A single-phone zero is only a workflow rehearsal in this static prototype.</div>'
+        '<div class="note"><b>Settle then lock.</b> A single-phone zero is a reference point for this phone on this surface, not a factory zero.</div>'
       ),
       panel(3,
         head(3, "calibrate", "30-second drift check.", "Hold the phone still for a real 30-second sample. Every value below is a live sensor reading.", [{ cls: "live", text: "LIVE 30 s CLOCK" }]) +
         '<div class="trial-card"><div class="yaw-clock" id="cal-clock">00 / 30 s</div>' +
         '<div class="yaw-bar"><i id="cal-bar-fill"></i></div>' +
-        '<div class="trial-value" id="cal-live">—° NO SENSOR</div>' +
+        '<div class="trial-value" id="cal-live">—</div>' +
         '<div class="status-line live" id="cal-drift-status">Not started · live 30 s sample</div>' +
         '<div class="inline-actions"><button class="btn primary" type="button" data-action="cal-drift-start">Start 30 s drift</button>' +
         '<button class="btn ghost" type="button" data-action="cal-drift-retake">Retake drift</button></div></div>'
@@ -889,7 +909,7 @@
         '<div class="corner-board" id="corner-board">' + corners + '</div>' +
         '<div class="live-card"><div class="live-head"><span class="mono-label">NOW MEASURING</span><strong id="live-corner">FRONT LEFT</strong><span class="mode-tag" id="live-mode">CAMBER · LIVE</span></div>' +
         '<div class="live-gauge"><div class="gauge-needle" id="gauge-needle"></div><div class="gauge-center"></div></div>' +
-        '<div class="live-readout"><span id="live-angle">—</span><small>° NO SENSOR</small></div>' +
+        '<div class="live-readout"><span id="live-angle">—</span><small id="live-angle-unit">NO SENSOR</small></div>' +
         '<div class="stability" id="stability"><span class="pulse"></span><span id="stability-text">Hold still — reading unsettled</span></div>' +
         '<button class="btn primary btn-wide" type="button" id="lock-btn" data-action="lock-corner" disabled>Lock this reading</button>' +
         '<button class="btn ghost btn-wide" type="button" id="retake-btn" data-action="retake-corner">Retake this corner</button></div>'
@@ -927,10 +947,10 @@
 
     return [
       panel(0,
-        head(0, "toe", "Start with the tire.", "Wild assumption authorized: every vehicle has a factory tire size. We prefill an ASSUMED size from the vehicle profile — override it whenever you know better.", [{ cls: "provisional", text: "ASSUMED · NOT VERIFIED" }]) +
+        head(0, "toe", "Start with the tire.", "Assumed, not measured: the tire size is prefilled from the vehicle profile — override it whenever you know better.", [{ cls: "provisional", text: "ASSUMED · NOT VERIFIED" }]) +
         graphic("toe-plates.svg", "Toe plate tape geometry") +
         '<div class="field-grid three">' +
-        selectField("wizards.toe.unit", "Tape units", [["in", "inches"], ["mm", "millimetres"]]) +
+        selectField("wizards.toe.unit", "Tape units", [["in", "inches"], ["mm", "millimeters"]]) +
         selectField("vehicle.assumedPreset", "Assumed-size preset", [["custom", "Custom / override"], ["miata", "Weekend Miata · ASSUMED 25.0 in"], ["silverado", "Silverado 2500HD · 30.5 in — calculated from factory LT245/75R16, actual fitted size unconfirmed"], ["c300", "C300 · ASSUMED 26.0 in"]]) +
         inputField("vehicle.assumedTireSize", "Assumed factory tire size — override if known", { type: "number", attrs: 'min="1" step="0.1"' }) +
         inputField("wizards.toe.diameter.front", "Front D override (blank = assumed)", { type: "number", attrs: 'min="1" step="0.1"' }) +
@@ -1022,7 +1042,7 @@
         head(1, "yaw", "30 second drift sample.", "Hold the phone still for a real 30-second sample. All values below are live sensor readings.", [{ cls: "live", text: "LIVE" }]) +
         '<div class="trial-card"><div class="yaw-clock" id="yaw-clock">00 / 30 s</div>' +
         '<div class="yaw-bar"><i id="yaw-bar-fill"></i></div>' +
-        '<div class="trial-value" id="yaw-live">—° NO SENSOR</div>' +
+        '<div class="trial-value" id="yaw-live">—</div>' +
         '<div class="status-line live" id="yaw-drift-status">Not started · live 30 s sample</div>' +
         '<div class="inline-actions"><button class="btn primary" type="button" data-action="yaw-start">Start 30 s drift</button>' +
         '<button class="btn ghost" type="button" data-action="yaw-retake">Retake drift</button></div></div>'
@@ -1118,18 +1138,23 @@
 
   /* ---------- painting from state ---------- */
 
-  // Paints the six task cards on the hub: which one is active, and
-  // whether each wizard is READY, IN PROGRESS, or SAVED.
+  // Paints the bottom-nav tabs: which job is active, and whether
+  // each wizard is READY, IN PROGRESS, or SAVED. The tab status dot
+  // carries data-task-state, so it gets the level colour only — no
+  // text is written into the dot, or the dot would become a label.
+  // (The old task-card hub is gone; the tabs are the hub now.)
   function paintHub() {
-    $$(".task-card").forEach(function (card) {
+    $$(".task-card, .tab-btn").forEach(function (card) {
       var t = card.getAttribute("data-task");
       card.classList.toggle("active", t === state.task);
       var w = state.wizards[t];
       var badge = $('[data-task-state="' + t + '"]');
       if (!badge) return;
-      if (w.saved) { badge.textContent = "SAVED"; badge.setAttribute("data-level", "saved"); }
-      else if (w.step > 0) { badge.textContent = "IN PROGRESS"; badge.setAttribute("data-level", "progress"); }
-      else { badge.textContent = "READY"; badge.setAttribute("data-level", ""); }
+      var level = w.saved ? "saved" : w.step > 0 ? "progress" : "";
+      badge.setAttribute("data-level", level);
+      if (!badge.classList.contains("tab-dot")) {
+        badge.textContent = w.saved ? "SAVED" : w.step > 0 ? "IN PROGRESS" : "READY";
+      }
     });
   }
 
@@ -1150,6 +1175,7 @@
       var cls = i < w.step ? "done" : i === w.step ? "active" : "locked";
       var glyph = i < w.step ? "✓" : i === w.step ? String(i + 1) : "·";
       return '<li data-goto-step="' + i + '" class="' + cls + '"' + (i === w.step ? ' aria-current="step"' : "") +
+        ' tabindex="0" role="button"' +
         ' title="' + esc(i <= w.step ? "Go to this step" : "Locked until reached") + '"><span class="dot">' + glyph +
         '</span><span>' + esc(name) + '</span></li>';
     }).join("");
@@ -1294,9 +1320,8 @@
     if (w.step === 4 && key && w.corners[key] === null && !w.settled && !state.view.timers.measure && sensorHasRecentEvent()) startMeasureLive();
     if ($("#live-corner")) $("#live-corner").textContent = key ? CORNER_NAMES[key] : "ALL DONE";
     if ($("#live-angle")) $("#live-angle").textContent = w.live === null ? "—" : signed(w.live, 1);
-    var liveUnit = $("#live-readout-unit");
-    if (!liveUnit) liveUnit = document.querySelector(".live-readout small");
-    if (liveUnit) liveUnit.textContent = sensorHasRecentEvent() ? "° LIVE" : "° NO SENSOR";
+    var liveUnit = $("#live-angle-unit");
+    if (liveUnit) liveUnit.textContent = (w.live !== null || sensorHasRecentEvent()) ? "° LIVE" : "NO SENSOR";
     if ($("#gauge-needle")) $("#gauge-needle").style.transform = "rotate(" + ((w.live || 0) * 12) + "deg)";
     if ($("#stability")) {
       $("#stability").className = "stability" + (w.settled ? " ready" : "");
@@ -1441,8 +1466,7 @@
     if ($("#yaw-clock")) $("#yaw-clock").textContent = String(w.elapsed).padStart(2, "0") + " / 30 s";
     if ($("#yaw-bar-fill")) $("#yaw-bar-fill").style.width = Math.min(100, (w.elapsed / 30) * 100) + "%";
     if ($("#yaw-live")) {
-      var last = w.drift.length ? w.drift[w.drift.length - 1] : null;
-      $("#yaw-live").textContent = last === null ? "—° NO SENSOR" : signed(last, 1) + "°";
+      $("#yaw-live").textContent = w.drift.length ? signed(w.drift[w.drift.length - 1], 1) + "° LIVE" : "—";
     }
     if ($("#yaw-drift-status")) {
       $("#yaw-drift-status").className = "status-line live";
@@ -1562,8 +1586,7 @@
     if ($("#cal-clock")) $("#cal-clock").textContent = String(w.elapsed).padStart(2, "0") + " / 30 s";
     if ($("#cal-bar-fill")) $("#cal-bar-fill").style.width = Math.min(100, (w.elapsed / 30) * 100) + "%";
     if ($("#cal-live")) {
-      var last = w.drift.length ? w.drift[w.drift.length - 1] : null;
-      $("#cal-live").textContent = last === null ? "—° NO SENSOR" : signed(last, 1) + "°";
+      $("#cal-live").textContent = w.drift.length ? signed(w.drift[w.drift.length - 1], 1) + "° LIVE" : "—";
     }
     if ($("#cal-drift-status")) {
       $("#cal-drift-status").className = "status-line live";
@@ -1968,7 +1991,7 @@
   //   as a sweep here and there is no second device in single-phone mode.
   // - total_front_toe_deg and per_wheel_toe_deg are null BY DESIGN:
   //   per-wheel toe from yaw is biased even when total toe is perfect,
-  //   so Sightline never computes it from yaw. Toe lives only in
+  //   so SightLine never computes it from yaw. Toe lives only in
   //   toe_plates, from tape measurements.
   // - front_tape / rear_tape are null in this object even though the
   //   toe wizard holds tape values — the export carries the computed
@@ -1977,21 +2000,39 @@
   // - yaw_zero_at is null: the zero heading is recorded, but not the
   //   time it was taken.
   // - sample is false, always: this file only ever contains live data.
-  // The spec row carries verified=false for the 2001-to-2003 year
-  // mismatch only, and the tyre note repeats that 30.5 in is calculated
-  // from factory LT245/75R16 with the fitted size unconfirmed. The
-  // warnings array says the same in plain language inside the file.
+  // The spec row is the Silverado LEMON 2001 row (verified=false for
+  // the 2001-to-2003 year mismatch) ONLY when the Silverado is selected;
+  // any other vehicle exports spec_row: null, and the tyre note +
+  // warnings say so in plain language inside the file.
+  // Export identity follows the SELECTED vehicle (M2, audit 2026-12-08) —
+  // it used to hardcode the Silverado for every vehicle. Only the
+  // Silverado has a factory spec row in this build (LEMON 2001 row,
+  // verified=false for the year mismatch). C300 / Miata / custom export
+  // spec_row: null — no factory row is loaded for them, and the file
+  // must not claim the Silverado row.
+  function exportVehicleIdentity() {
+    var v = state.vehicle, preset = v.assumedPreset || "custom";
+    var ids = { silverado: "silverado-2500hd-2003", c300: "c300-2008", miata: "miata-1995" };
+    var id = ids[preset] || ("custom" + (v.year ? "-" + v.year : ""));
+    var specRow = null;
+    if (preset === "silverado") {
+      specRow = { row_id: "silverado-factory-lemon-gmt800", label: "GM Factory — LEMON 2001 Silverado 2500 HD (GMT800 K25HD)", kind: "factory", source: "LEMON — 2001 Chevrolet Silverado 2500 HD factory alignment table, GMT800 K25HD row", verified: false };
+    }
+    return { id: id, specRow: specRow };
+  }
+
   function buildExportJSON() {
     var cal = state.wizards.calibrate, yaw = state.wizards.yaw, meas = state.wizards.measure;
     var toeF = tapeCalc("front"), toeR = tapeCalc("rear");
     var driftSeries = (yaw.driftSeries && yaw.driftSeries.length ? yaw.driftSeries : cal.driftSeries) || [];
+    var ident = exportVehicleIdentity();
     return {
       format: "alignment-yaw-logger-export-v1", app: "sightline-live",
       exported_at: new Date().toISOString(), sample: false,
-      vehicle: { id: "silverado-2500hd-2003", name: state.vehicle.name || "", year: state.vehicle.year || "", make: "", model: state.vehicle.model || "" },
-      spec_row: { row_id: "silverado-factory-lemon-gmt800", label: "GM Factory — LEMON 2001 Silverado 2500 HD (GMT800 K25HD)", kind: "factory", source: "LEMON — 2001 Chevrolet Silverado 2500 HD factory alignment table, GMT800 K25HD row", verified: false },
+      vehicle: { id: ident.id, name: state.vehicle.name || "", year: state.vehicle.year || "", make: "", model: state.vehicle.model || "" },
+      spec_row: ident.specRow,
       tire_diameter_in: Number(state.vehicle.assumedTireSize) || null,
-      tire_diameter_note: "Silverado 30.5 in calculated from factory LT245/75R16; actual fitted size unconfirmed. C300/Miata sizes are ASSUMED placeholders.",
+      tire_diameter_note: ident.specRow ? "Silverado 30.5 in calculated from factory LT245/75R16; actual fitted size unconfirmed." : "Tire diameter " + (state.vehicle.assumedTireSize || "?") + " in is an ASSUMED placeholder for the " + (state.vehicle.model || "selected vehicle") + "; actual fitted size unconfirmed. No factory spec row is loaded for this vehicle.",
       mode: "single",
       devices: [{ label: "A", role: "sensor", model: "this device" }],
       heading_source: sensor.headingSource,
@@ -2005,9 +2046,9 @@
                { run_id: 2, trial_id: "run2_swapped", pass: "remount", left_device_id: "A", right_device_id: null, corner: yaw.corner || "FL", remount_deg: yaw.remount.locked ? yaw.remount.live : null }]
       },
       computed: { total_front_toe_deg: null, per_wheel_toe_deg: null,
-        thrust_note: "Yaw gives trustworthy TOTAL toe only; per-wheel yaw toe is biased even when total toe is perfect. Toe is plates-only in Sightline." },
+        thrust_note: "Yaw gives trustworthy TOTAL toe only; per-wheel yaw toe is biased even when total toe is perfect. Toe is plates-only in SightLine." },
       toe_plates: { front_tape: null, rear_tape: null, per_wheel_deg: toeF ? toeF.per : null, total_deg: toeF ? toeF.total : null, rear_per_wheel_deg: toeR ? toeR.per : null, rear_total_deg: toeR ? toeR.total : null },
-      warnings: ["Live sensor readings only — nothing in this file was invented.", "Per-wheel toe from yaw is NOT included (biased).", "Silverado factory row verified=false for the 2001-to-2003 year mismatch only.", "Tire diameter 30.5 in is calculated from factory LT245/75R16; actual fitted size unconfirmed."]
+      warnings: ident.specRow ? ["Live sensor readings only — nothing in this file was invented.", "Per-wheel toe from yaw is NOT included (biased).", "Silverado factory row verified=false for the 2001-to-2003 year mismatch only.", "Tire diameter 30.5 in is calculated from factory LT245/75R16; actual fitted size unconfirmed."] : ["Live sensor readings only — nothing in this file was invented.", "Per-wheel toe from yaw is NOT included (biased).", "No factory spec row is loaded for this vehicle — export carries the selected vehicle only, no factory targets.", "Tire diameter is an ASSUMED placeholder; actual fitted size unconfirmed."]
     };
   }
 
@@ -2022,7 +2063,7 @@
     var exp = buildExportJSON();
     var series = exp.stability_test.drift_series || [];
     series.forEach(function (p) {
-      rows.push([exp.exported_at, "silverado-2500hd-2003", "silverado-factory-lemon-gmt800", "single", "A", exp.exported_at, p.heading_deg, "", p.rel_deg, "", exp.readings.runs[0].corner, "stability_30s", "run1_normal", 1]);
+      rows.push([exp.exported_at, exp.vehicle.id, exp.spec_row ? exp.spec_row.row_id : "", "single", "A", exp.exported_at, p.heading_deg, "", p.rel_deg, "", exp.readings.runs[0].corner, "stability_30s", "run1_normal", 1]);
     });
     return rows.map(function (r) { return r.join(","); }).join("\n");
   }
@@ -2168,9 +2209,11 @@
   }
 
   // Applies a whole example preset (vehicle + targets + axle + track
-  // widths). These are PROVISIONAL example numbers, not factory specs —
-  // note the Silverado preset year is corrected to 2003 to match the
-  // first vehicle for this app; do not treat it as a generic preset year.
+  // widths). These are PROVISIONAL example numbers, not factory specs.
+  // The Silverado preset is the 2003 truck and the C300 preset is the
+  // 2008 car (years corrected 2026-12-08; both were wrong before).
+  // Choosing a preset also re-links the toe wizard to the assumed tyre
+  // size.
   function applyPreset(name) {
     var v = state.vehicle;
     if (name === "silverado") {
@@ -2178,7 +2221,7 @@
       v.frontCamber = "0.0"; v.rearCamber = "0.0"; v.caster = "3.5";
       v.frontToe = "0.0"; v.rearToe = "0.0"; v.axle = "solid"; v.trackFront = "69.0"; v.trackRear = "68.0";
     } else if (name === "c300") {
-      v.year = "2022"; v.model = "Mercedes-Benz C300"; v.assumedPreset = "c300"; v.assumedTireSize = "26.0"; v.tireDiameter = "26.0";
+      v.year = "2008"; v.model = "Mercedes-Benz C300"; v.assumedPreset = "c300"; v.assumedTireSize = "26.0"; v.tireDiameter = "26.0";
       v.frontCamber = "-0.5"; v.rearCamber = "-1.0"; v.caster = "3.0";
       v.frontToe = "0.0"; v.rearToe = "0.1"; v.axle = "independent"; v.trackFront = "61.0"; v.trackRear = "61.0";
     } else if (name === "miata") {
@@ -2408,6 +2451,15 @@
 
   document.addEventListener("change", function (e) { handleChange(e.target); });
 
+  // Keyboard twin of the step-rail click: the rail steps are <li>
+  // elements with tabindex, so Enter / Space must jump the same way
+  // a tap does. goToStep still enforces the locked-future rule.
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target.closest) return;
+    var stepButton = e.target.closest("[data-goto-step]");
+    if (stepButton) { e.preventDefault(); goToStep(Number(stepButton.getAttribute("data-goto-step"))); }
+  });
+
   document.addEventListener("click", function (e) {
     var taskButton = e.target.closest("[data-task]");
     if (taskButton) { switchTask(taskButton.getAttribute("data-task")); return; }
@@ -2422,6 +2474,46 @@
     if (e.target.closest("#next-btn")) goNext();
   });
 
+  /* ---------- tool readout poller (tool UI only) ----------
+     Repaints the big live camber number at the top of the tool every
+     200 ms, straight from getCamberDeg() — the same null-safe getter
+     the wizards use, so a missing sensor shows a dash and never a
+     stale number. This writes to the screen only; it never touches
+     state, never starts a settle, and never enables a Lock. The
+     target line is the provisional front-camber target from the
+     vehicle profile, labelled provisional, and the tire line is the
+     assumed size, labelled unconfirmed — both are placeholders to
+     override, not facts. */
+  function updateToolReadout() {
+    var cam = getCamberDeg();
+    var valueEl = $("#tool-camber");
+    if (valueEl) {
+      valueEl.textContent = cam === null ? "—" : signed(cam, 1) + "°";
+      valueEl.classList.toggle("no-sensor", cam === null);
+    }
+    var stateEl = $("#tool-state");
+    if (stateEl) {
+      var live = sensorHasRecentEvent();
+      stateEl.textContent = live ? "LIVE" : "NO SENSOR";
+      stateEl.classList.toggle("live", live);
+    }
+    var targetEl = $("#tool-target");
+    if (targetEl) {
+      var t = state.vehicle.frontCamber;
+      targetEl.textContent = "TARGET " + (isNum(t) ? signed(Number(t), 1) + "°" : "—") + " · PROVISIONAL";
+    }
+    var tireEl = $("#top-tire");
+    if (tireEl) {
+      var s = state.vehicle.assumedTireSize;
+      tireEl.textContent = isNum(s) ? 'TIRE ' + s + '" · ASSUMED — UNCONFIRMED' : "TIRE —";
+    }
+  }
+
+  function startToolReadout() {
+    updateToolReadout();
+    setInterval(updateToolReadout, 200);
+  }
+
   // Boot: seed state from the HTML form, sync the assumed tyre size
   // into the toe wizard, paint once, and expose a frozen handle
   // (window.Sightline) so the live build can be inspected from the
@@ -2431,6 +2523,7 @@
 
   seedStateFromForm();
   syncAssumedToToe();
+  startToolReadout();
   render();
   window.Sightline = Object.freeze({ state: state, render: render });
 })();
