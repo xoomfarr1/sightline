@@ -1,0 +1,34 @@
+/* Jimothy — Openbearing help mascot. Project Jimothy lab division.
+   Non-intrusive by design: he waits in the corner, holds a sign only
+   when tapped, and can be snoozed. No dependencies. */
+.jimothy-root{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.jimothy-root *{box-sizing:border-box}
+.jimothy-sign{pointer-events:auto;position:relative;width:min(280px,calc(100vw - 32px));background:#f3e5c3;color:#2a2115;border:3px solid #8a6a2f;border-radius:10px;padding:12px 14px 10px;box-shadow:0 14px 34px rgba(0,0,0,.45);transform:rotate(-1.2deg)}
+.jimothy-sign[hidden]{display:none}
+.jimothy-sign::after{content:"";position:absolute;right:44px;bottom:-30px;width:7px;height:30px;background:#8a6a2f;border-radius:2px}
+.jimothy-sign-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.jimothy-sign-name{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7d0c4a}
+.jimothy-sign-count{font-size:11px;color:#5c4a26}
+.jimothy-tip{margin:0;font-size:14px;line-height:1.45;color:#2a2115}
+.jimothy-sign-actions{display:flex;gap:8px;margin-top:10px}
+.jimothy-btn{pointer-events:auto;appearance:none;border:2px solid #8a6a2f;background:#fff8e6;color:#2a2115;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+.jimothy-btn:hover{background:#ffeec2}
+.jimothy-btn:focus-visible,.jimothy-mascot:focus-visible,.jimothy-restore:focus-visible{outline:3px solid #00e5ff;outline-offset:2px}
+.jimothy-mascot{pointer-events:auto;appearance:none;border:0;background:transparent;padding:0;cursor:pointer;width:84px;height:72px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:jimothy-bob 3.2s ease-in-out infinite}
+.jimothy-mascot svg{display:block;width:100%;height:100%}
+.jimothy-mascot:hover{animation-duration:1.1s}
+.jimothy-tail{transform-origin:26px 52px;animation:jimothy-wag 2.4s ease-in-out infinite}
+.jimothy-restore{pointer-events:auto;appearance:none;border:2px solid #8a6a2f;background:#f3e5c3;color:#2a2115;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.jimothy-restore[hidden],.jimothy-mascot[hidden]{display:none}
+@keyframes jimothy-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes jimothy-wag{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@media (max-width:560px){
+  .jimothy-mascot{width:64px;height:55px}
+  .jimothy-sign{width:min(248px,calc(100vw - 28px));padding:10px 12px 9px}
+  .jimothy-tip{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .jimothy-mascot,.jimothy-tail{animation:none}
+  .jimothy-sign{transform:none}
+}
+@media print{.jimothy-root{display:none}}
